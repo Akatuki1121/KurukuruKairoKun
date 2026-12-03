@@ -192,7 +192,7 @@ public sealed partial class KairoGame
             doorRenderer.material.EnableKeyword("_EMISSION");
             doorRenderer.material.SetColor("_EmissionColor", GameTuning.DoorGoalGlowColor);
         }
-        SetInstruction($"ゴール！ クリア！  タイム {Time.time - gameStartTime:0.0} 秒  •  R で最初から");
+        SetInstruction("ゴール！ クリア！  •  R で最初から");
     }
 
     private void SetCarryingInstruction()

@@ -39,7 +39,6 @@ public sealed partial class KairoGame : MonoBehaviour
     private Transform sliderBlock;
     private Vector3 carryVelocity;
     private float carrySpeedRatio;
-    private float gameStartTime;
     private AudioSource audioSource;
     private AudioClip spinTone;
     private AudioClip stepTone;
@@ -202,7 +201,6 @@ public sealed partial class KairoGame : MonoBehaviour
             if (anyInput)
             {
                 phase = Phase.Carrying;
-                gameStartTime = Time.time;
                 SetCarryingInstruction();
             }
         }
