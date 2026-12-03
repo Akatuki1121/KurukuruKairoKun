@@ -59,7 +59,6 @@ public static class GameTuning
     public const float SleepRecoveryRate = 12f;
     public const float SleepWakeThreshold = 0f;
     public const float SleepReentryDepth = 15f;
-    public const float AwakeDuration = 3f;
     public const float SleepQuietTiltThreshold = 0.1f;
     public const float SleepQuietShakeThreshold = 0.08f;
     public const float SleepTimeDecayRate = 0f;
@@ -88,8 +87,7 @@ public static class GameTuning
         new Vector4(11.4f, -0.7f, 1.6f, 1.0f)
     };
 
-    // 帯電の持ち越し
-    public const float ChargeWakeSpillRatio = 0.25f;
+    // 帯電の持ち越し: 貯金をネジの進みへ換える割合。
     public const float ChargeCarryConversion = 0.25f;
     public const float DebugMouseShakePixelsPerSecond = 900f;
     public const float SerialTiltChangeNormalization = 3.0f;

@@ -53,7 +53,6 @@ public sealed partial class KairoGame : MonoBehaviour
     private float chargeLastSwayTime = -1f;
     private bool chargeSwayHigh;
     private float sleepDepth;
-    private float awakeTimer;
     private bool sleepEnabled;
     private bool awake;
     private float shakeIntensity;

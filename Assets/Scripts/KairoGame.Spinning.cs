@@ -143,7 +143,6 @@ public sealed partial class KairoGame
         sleepEnabled = true;
         sleepDepth = Mathf.Clamp01(GameTuning.NodeTotalDegrees(nodeIndex) / GameTuning.SleepInitialReferenceDegrees) * GameTuning.SleepMaximum;
         awake = false;
-        awakeTimer = 0f;
         // 貯金はこのネジの開始で使い切る分として、運搬のたびに溜め直す。
         // 完了の瞬間の閃光は flashUntil 側で出す。
         charge = 0f;

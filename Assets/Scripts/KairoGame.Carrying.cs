@@ -22,13 +22,6 @@ public sealed partial class KairoGame
             : Mathf.Clamp01((tiltMagnitude - GameTuning.TiltDeadZone) /
                 (GameTuning.CarryMaximumTilt - GameTuning.TiltDeadZone));
         float moveScale = Mathf.Pow(tiltRatio, GameTuning.CarryResponseExponent);
-        bool canMove = !sleepEnabled || !awake || awakeTimer <= 0f;
-        if (sleepEnabled && awake && awakeTimer > 0f)
-        {
-            awakeTimer = Mathf.Max(0f, awakeTimer - deltaTime);
-            canMove = false;
-        }
-        if (!canMove) moveScale = 0f;
 
         // ドックの到着点が近い時は、目標速度を落として止まりやすくする。
         if (!goalOpen && !nodeCompleted[nodeIndex])
@@ -188,7 +181,6 @@ public sealed partial class KairoGame
             currentShake < GameTuning.SleepQuietShakeThreshold;
         if (awake)
         {
-            if (awakeTimer > 0f) return;
             if (quiet)
             {
                 sleepDepth = Mathf.Min(GameTuning.SleepMaximum,
@@ -205,11 +197,8 @@ public sealed partial class KairoGame
             sleepDepth = Mathf.Max(0f, sleepDepth - currentShake * GameTuning.SleepLossRate * deltaTime);
         if (GameTuning.SleepTimeDecayRate > 0f)
             sleepDepth = Mathf.Max(0f, sleepDepth - GameTuning.SleepTimeDecayRate * deltaTime);
+        // 眠りが尽きて目覚めても、止められることはなく、帯電がこぼれることもない。
         if (sleepDepth <= GameTuning.SleepWakeThreshold)
-        {
             awake = true;
-            awakeTimer = GameTuning.AwakeDuration;
-            charge *= 1f - GameTuning.ChargeWakeSpillRatio;
-        }
     }
 }
