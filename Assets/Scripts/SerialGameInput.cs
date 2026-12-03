@@ -6,12 +6,16 @@ using UnityEngine;
 public sealed class SerialGameInput : IGameInput, IDisposable
 {
     private const int BaudRate = 115200;
+    private const int SerialReadTimeoutMilliseconds = 1;
+    private const int SerialFieldCount = 6;
     private const string StartMarker = "S";
     private const string EndMarker = "E";
     private readonly SerialPort port;
     private string pending = string.Empty;
     private ControllerState latest;
     private bool disposed;
+    private Vector2 previousTilt;
+    private bool hasPreviousTilt;
     public bool IsAvailable => port != null && port.IsOpen && !disposed;
 
     public SerialGameInput(string portName)
@@ -20,7 +24,7 @@ public sealed class SerialGameInput : IGameInput, IDisposable
         try
         {
             port = new SerialPort(portName, BaudRate);
-            port.ReadTimeout = 1;
+            port.ReadTimeout = SerialReadTimeoutMilliseconds;
             port.Open();
         }
         catch (Exception exception)
@@ -46,7 +50,7 @@ public sealed class SerialGameInput : IGameInput, IDisposable
                     break;
                 }
 
-                Parse(pending.Substring(start + 1, end - start - 1));
+                Parse(pending.Substring(start + 1, end - start - 1), deltaTime);
                 pending = pending.Substring(end + 1);
             }
             if (pending.IndexOf(StartMarker, StringComparison.Ordinal) < 0) pending = string.Empty;
@@ -61,11 +65,11 @@ public sealed class SerialGameInput : IGameInput, IDisposable
         return result;
     }
 
-    private void Parse(string payload)
+    private void Parse(string payload, float deltaTime)
     {
         // S,deltaDegrees,speedDegreesPerSecond,direction,tiltX,tiltY,shake,E
         string[] fields = payload.Split(',');
-        if (fields.Length != 6) return;
+        if (fields.Length != SerialFieldCount) return;
         if (!float.TryParse(fields[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float delta) ||
             !float.TryParse(fields[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float speed) ||
             !int.TryParse(fields[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int direction) ||
@@ -75,6 +79,14 @@ public sealed class SerialGameInput : IGameInput, IDisposable
 
         latest.RotationDeltaDegrees += delta;
         latest.Shaken |= shake != 0;
+        float tiltChangeRate = hasPreviousTilt && deltaTime > 0f
+            ? (new Vector2(tiltX, tiltY) - previousTilt).magnitude / deltaTime
+            : 0f;
+        float derivedShake = Mathf.Clamp01(tiltChangeRate / GameTuning.SerialTiltChangeNormalization);
+        latest.ShakeIntensity = Mathf.Max(latest.ShakeIntensity, derivedShake,
+            shake != 0 ? GameTuning.SerialShakeFlagIntensity : 0f);
+        previousTilt = new Vector2(tiltX, tiltY);
+        hasPreviousTilt = true;
         if (delta != 0f)
         {
             latest.RotationSpeedDegreesPerSecond = Mathf.Max(latest.RotationSpeedDegreesPerSecond, speed);

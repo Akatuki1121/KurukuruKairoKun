@@ -1,5 +1,17 @@
 using UnityEngine;
 
+// 金庫式スピンの組み合わせの 1 要素: プレイヤーが入力する向きと、その向きに回す目標量。
+public readonly struct SpinStep
+{
+    public readonly int Direction;
+    public readonly float Degrees;
+    public SpinStep(int direction, float degrees)
+    {
+        Direction = direction;
+        Degrees = degrees;
+    }
+}
+
 public static class GameTuning
 {
     public const int SpinNodeCount = 3;
@@ -11,43 +23,186 @@ public static class GameTuning
     public const float TiltDeadZone = 0.12f;
     public const float InputDeadZone = 0.001f;
 
+    // 傾け歩行
+    public const float CarryMaximumSpeed = 2.0f;
+    public const float CarryMaximumTilt = 1.0f;
+    public const float CarryLeanDegrees = 10f;
+    public const float CarryLeanResponse = 10f;
+    // 傾きへの応答の曲線: デッドゾーンを超えた分をこの指数で曲げる。
+    // 小さい傾きでは細かく、大きく傾けた時にしっかり進む (1 で直線)。
+    public const float CarryResponseExponent = 1.4f;
+    // 速度の付き方: 目標速度へ近づく加速度と、止まる時の減速度 (どちらも毎秒)。
+    // 減速度を加速度より強くして、ドックの前での収まりを良くする。
+    public const float CarryAcceleration = 10f;
+    public const float CarryDeceleration = 14f;
+    // 足元の段差へ体が追いつく速さ (指数平滑の応答)。
+    public const float CarryGroundFollowRate = 12f;
+    // ドックの到着点へ近づいたら、目標速度を落として止まりやすくする。
+    // 落とし始める距離と、間際での速度の割合の下限。
+    public const float CarryDockApproachRadius = 0.7f;
+    public const float CarryDockApproachMinScale = 0.35f;
+    public const float BallCarryOffsetX = 0.65f;
+    public const float BallCarryOffsetY = 0.7f;
+    public const float BallCarryFollowRate = 14f;
+    public const float BallSleepBobFrequency = 2.2f;
+    public const float BallSleepBobAmplitude = 0.035f;
+    public const float BallShakeVisualDegrees = 8f;
+    public const float BallShakeVisualResponse = 16f;
+    public const float DockArrivalOffsetX = 0.85f;
+    public const float GoalArrivalDistance = 0.75f;
+    public const float DoorOpenHeight = 2.3f;
+
+    // 眠り
+    public const float SleepMaximum = 100f;
+    public const float SleepInitialReferenceDegrees = 1080f;
+    public const float SleepLossRate = 20f;
+    public const float SleepRecoveryRate = 12f;
+    public const float SleepWakeThreshold = 0f;
+    public const float SleepReentryDepth = 15f;
+    public const float SleepQuietTiltThreshold = 0.1f;
+    public const float SleepQuietShakeThreshold = 0.08f;
+    public const float SleepTimeDecayRate = 0f;
+    public const int SleepZMinCount = 1;
+    public const int SleepZMaxCount = 3;
+    public const float SleepZShallowInterval = 0.65f;
+    public const float SleepZDeepInterval = 2.2f;
+    public const float SleepZVisibleRatio = 0.7f;
+    public const float SleepZShallowFontSize = 18f;
+    public const float SleepZDeepFontSize = 28f;
+
+    // 揺れ
+    public const float ShakeSpeedNormalization = 2.0f;
+    public const float ShakeSpeedCoefficient = 0.65f;
+    public const float ShakeNormalMultiplier = 1.0f;
+    public const float ShakeRoughnessMultiplier = 2.0f;
+    public const float ShakeInputCoefficient = 0.15f;
+    public const float ShakeSliderImpact = 0.5f;
+    public const float SliderImpactHalfX = 1.0f;
+    public const float SliderImpactHalfZ = 1.0f;
+    public static readonly Vector4[] RoughnessAreas =
+    {
+        // 通路A終端の短い予告区間 (仮置き)。部屋2に近い側にだけ置く。
+        new Vector4(-2f, -4f, 0.65f, 0.65f),
+        // 通路B中央の本番区間 (仮置き)。通路B後半の歩行幅いっぱいに置き、まっすぐ抜けると必ず通る。
+        new Vector4(11.4f, -0.7f, 1.6f, 1.0f)
+    };
+
+    // 帯電の持ち越し: 貯金をネジの進みへ換える割合。
+    public const float ChargeCarryConversion = 0.25f;
+    public const float DebugMouseShakePixelsPerSecond = 900f;
+    public const float SerialTiltChangeNormalization = 3.0f;
+    public const float SerialShakeFlagIntensity = 0.9f;
+
+    // 帯電 (貯金) の溜まり方: 抱えている間の基本の速さと、拍に合った揺れの打点ごとの増え方。
+    // 打点の間隔が BeatIntervalSeconds の前後 BeatWindowSeconds に収まると、拍に合ったものとして数える。
+    public const float ChargeRate = 0.025f;
     public const float BeatIntervalSeconds = 0.8f;
     public const float BeatWindowSeconds = 0.16f;
-    public const float ChargeRate = 0.025f;
     public const float BeatChargeRate = 0.18f;
+    // 揺れの打点とみなす、入力の揺れの強さのしきい値 (上向きに越えた所を 1 打とする)。
+    public const float ChargeSwayThreshold = 0.5f;
+    // ガタつきの扱い: 合成した揺れの強さがこのしきい値を超えている間は、
+    // 基本の溜まり方が ChargeJoltRateScale の割合に落ちる (減ることはない)。
+    public const float ChargeJoltThreshold = 0.8f;
+    public const float ChargeJoltRateScale = 0.5f;
     public const float ChargePerParticle = 0.12f;
     public const float ParticlePickupRadius = 0.34f;
 
     public const float DebugRotationSpeed = 240f;
     public const float DebugSlowRotationSpeed = 60f;
     public const float MouseWheelDegreesPerNotch = 6f;
-    public const float FastRotationMinimum = 180f;
-    public const float SlowRotationMinimum = 30f;
-    public const float SlowRotationMaximum = 120f;
-    public const float SpinInstructionDuration = 1.8f;
-    public const float CompletionRotationDegrees = 720f;
-    public const float MaxScrewRise = 1.65f;
+    // 金庫式の要素の完了: 目標量から許容幅以内まで回した状態で、止まること。
+    public const float SpinStepToleranceDegrees = 30f;
+    // 止まることの判定: 回転速度がこのしきい値未満の状態が、この時間続いたこと。
+    // しきい値はデバッグのゆっくり回転 (60度/秒) より小さくしてある。
+    public const float SpinStopSpeedThreshold = 30f;
+    public const float SpinStopHoldSeconds = 0.25f;
+    // 回転数の表示 (度→回転) の換算。
+    public const float DegreesPerRotation = 360f;
 
     public const float BallRadius = 0.42f;
     public const float BallBaseEmission = 0.08f;
     public const float BallChargeEmission = 1.8f;
     public const float BallFullChargeFlashEmission = 4.5f;
     public const float BallFlashDuration = 0.12f;
+    // ドックの上で回る時の、かいろくんの浮き上がりと追従の速さ。
+    public const float BallDockHeight = 0.48f;
+    public const float BallDockFollowRate = 12f;
+    // ネジの見た目の回転: 入力の回転量に対する、見た目の回転の割合。
+    public const float ScrewVisualRotationFactor = 0.35f;
+    // 回転音: 速さで変わるピッチと音量、音の出し直しの間隔。
+    public const float SpinSoundBasePitch = 0.7f;
+    public const float SpinSoundPitchRange = 1.1f;
+    public const float SpinSoundPitchSpeed = 480f;
+    public const float SpinSoundPitchResponse = 8f;
+    public const float SpinSoundVolume = 0.18f;
+    public const float SpinSoundUpdateInterval = 0.18f;
+    // 生成トーン: 回転中の音・要素完了の手応え・ネジ完了の成功音。
+    public const float SpinToneFrequency = 220f;
+    public const float SpinToneDuration = 0.11f;
+    public const float StepToneFrequency = 440f;
+    public const float StepToneDuration = 0.08f;
+    public const float SuccessToneFrequency = 660f;
+    public const float SuccessToneDuration = 0.28f;
+    // 生成トーンの音量。
+    public const float ToneAmplitude = 0.35f;
+    // カメラの追従: 原ゼミちゃんの位置に対する画面の寄せ方と、動ける範囲。
+    public const float CameraFollowXFactor = 0.62f;
+    public const float CameraMinX = -9.5f;
+    public const float CameraMaxX = 9.5f;
+    public const float CameraFollowZFactor = 0.8f;
+    public const float CameraZOffset = -10.6f;
+    public const float CameraMinZ = -16.6f;
+    public const float CameraMaxZ = -6.4f;
+    public const float CameraFollowResponse = 3f;
+    // カメラの先読み: 進んでいる先を少しだけ早く映して、追随の遅れを目立たなくする。
+    public const float CameraLookAheadTime = 0.3f;
+    // 回路とドアの色: つながった回路の色、ゴール時のドアの光。
+    public static readonly Color RouteCompletedColor = new Color(0.1f, 0.75f, 1f);
+    public static readonly Color DoorGoalGlowColor = new Color(0.1f, 0.5f, 0.65f);
     public static readonly Color BallChargeColor = new Color(0.05f, 0.42f, 0.95f);
     public static readonly Color BallFullChargeColor = new Color(0.35f, 0.9f, 1f);
-    // ネジごとの挙動: 必要な回転量、向きの反転 (逆ネジ)、上がる高さ、指示の切り替わり間隔
-    public static readonly float[] NodeCompletionDegrees = { 720f, 1080f, 720f };
+    // スピン (金庫式) の組み合わせ: 入力する向き (+1 右回り / -1 左回り) と目標回転量 (度) の並び。
+    // 合計量は現行の必要回転量 (金720・銅1080・鋼720) と一致させる。
+    // 金 (基本形): 右360 → 左180 → 右180。銅 (山場): 右360 → 左360 → 右180 → 左180。
+    // 鋼 (向きの変化): 左360 → 右180 → 左180。
+    public static readonly SpinStep[][] NodeCombinations =
+    {
+        new[] { new SpinStep(1, 360f), new SpinStep(-1, 180f), new SpinStep(1, 180f) },
+        new[] { new SpinStep(1, 360f), new SpinStep(-1, 360f), new SpinStep(1, 180f), new SpinStep(-1, 180f) },
+        new[] { new SpinStep(-1, 360f), new SpinStep(1, 180f), new SpinStep(-1, 180f) }
+    };
+    // ネジの必要回転量の合計。組み合わせの合計から出す (二重管理しない)。
+    public static float NodeTotalDegrees(int nodeIndex)
+    {
+        float total = 0f;
+        foreach (SpinStep step in NodeCombinations[nodeIndex]) total += step.Degrees;
+        return total;
+    }
+    // ネジごとの挙動: 見た目の回転方向の反転 (逆ネジ)、上がる高さ
     public static readonly int[] NodeDirectionSign = { 1, 1, -1 };
     public static readonly float[] NodeMaxScrewRise = { 1.65f, 2.1f, 1.65f };
-    public static readonly float[] NodeInstructionDurations = { 1.8f, 1.3f, 1.8f };
     public static readonly float[] ArrivalSide = { 1f, 1f, 1f };
     // 舞台は回路図の形: 部品 (ネジ部屋) を配線 (通路) でつなぐ。
-    // 歩ける範囲は、部屋 4 つ (3 部屋とゴールの小部屋) と配線 4 本の矩形。
-    public static readonly float[] WalkAreaX = { -11.5f, 3.4f, 12.2f, 17.1f, -8f, -4.4f, 9.5f, 11.4f };
-    public static readonly float[] WalkAreaZ = { 4.8f, -5.4f, 5.6f, 5.6f, -1.6f, -4f, -3.4f, -0.7f };
-    public static readonly float[] WalkAreaHalfX = { 4.5f, 4.2f, 4f, 0.9f, 1.6f, 3.6f, 1.9f, 1.6f };
-    public static readonly float[] WalkAreaHalfZ = { 4f, 3.8f, 3.6f, 1.3f, 2.4f, 1.6f, 1.6f, 2.7f };
+    // 歩ける範囲は、部屋 4 つ (3 部屋とゴールの小部屋) と配線の矩形。
+    // 並び: 0-3 部屋1・部屋2・部屋3・ゴール小部屋、4-5 通路A前半・後半、
+    // 6-7 通路B前半・後半、8 通路C (部屋3とゴールの小部屋の間)、9-11 通路Bの迂回路 (南の連絡・東の脚・北の連絡)。
+    // InsideWalkArea は各矩形を四方 0.3 ずつ狭めて判定するため、端が接するだけの矩形同士は
+    // 0.6 の隙間ができて通れなくなる。通路側の矩形は部屋側へ 0.7 だけ食い込ませてあり、
+    // 狭めた後も 0.1 重なる (2026-11-27 の検証で、食い込ませ前は部屋1を出られなかった)。
+    public static readonly float[] WalkAreaX = { -11.5f, 3.4f, 12.2f, 17.1f, -8f, -4.05f, 9.15f, 11.4f, 16.2f, 12.55f, 14.05f, 12.55f };
+    public static readonly float[] WalkAreaZ = { 4.8f, -5.4f, 5.6f, 5.6f, -1.25f, -4f, -3.4f, -0.35f, 5.6f, -2.45f, -0.6f, 1.15f };
+    public static readonly float[] WalkAreaHalfX = { 4.5f, 4.2f, 4f, 0.9f, 1.6f, 3.95f, 2.25f, 1.6f, 0.7f, 2.45f, 0.95f, 2.45f };
+    public static readonly float[] WalkAreaHalfZ = { 4f, 3.8f, 3.6f, 1.3f, 2.75f, 1.6f, 1.6f, 3.05f, 1.3f, 0.65f, 2.5f, 0.75f };
     // ドア (各部屋の出口)。中心と、抜ける向き (ドアはその向きを塞ぐ)。
+    // 当たり判定: 原ゼミちゃんの体の半径、ドアの厚みと幅の半分。
+    public const float CharacterRadius = 0.38f;
+    // アニメーターの Speed へ渡す時の、なめらかにする時間。
+    public const float AnimatorDampTime = 0.1f;
+    // 歩ける範囲の判定: 各矩形を四方この分だけ狭めて判定する。
+    public const float WalkAreaInset = 0.3f;
+    public const float DoorHalfThickness = 0.28f;
+    public const float DoorHalfWidth = 1.05f;
     public static readonly float[] DoorCenterX = { -8f, 7.6f, 16.2f };
     public static readonly float[] DoorCenterZ = { 0.8f, -3.4f, 5.6f };
     public static readonly float[] DoorDirX = { 0f, 1f, 1f };
@@ -62,25 +217,22 @@ public static class GameTuning
     public static readonly float[] PlatformHalfX = { 2.3f, 2.3f, 2.3f };
     public static readonly float[] PlatformHalfZ = { 2.3f, 2.3f, 2.3f };
     public static readonly float[] PlatformTop = { 0.38f, 0.38f, 0.38f };
-    // 配線 2 の上を横切る往復部品 (コンデンサ)。
+    // 配線 2 の上を横切る往復部品 (コンデンサ)。通路B後半の南側、でこぼこ地帯の手前 (部屋2側) に置く。
+    // 手前で待つ場所: 通路B前半の西側 (9, -3.4) あたりと、通路B前半の南縁 (11.4, -4.6) あたりは、
+    // コンデンサの往復範囲と衝突範囲に常時入らない。
     public const float SliderCenterX = 11.4f;
-    public const float SliderCenterZ = -0.7f;
+    public const float SliderCenterZ = -2.5f;
     public const float SliderDirX = 1f;
     public const float SliderDirZ = 0f;
     public const float SliderRange = 1.0f;
     public const float SliderSpeed = 0.9f;
     public const float SliderHalf = 0.55f;
-    // 加速帯 (配線の上の金の帯)。帯の上にいる間、配線の向きへ加速する。
-    public static readonly float[] BoostCenterX = { -8f, -5.5f, -2f, 9.5f, 11.4f, 11.4f };
-    public static readonly float[] BoostCenterZ = { -1.2f, -4f, -4f, -3.4f, -1.8f, 0.6f };
-    public static readonly float[] BoostDirX = { 0f, 1f, 1f, 1f, 0f, 0f };
-    public static readonly float[] BoostDirZ = { -1f, 0f, 0f, 0f, 1f, 1f };
-    public const float BoostHalfLength = 0.95f;
-    public const float BoostHalfWidth = 1.35f;
-    public const float BoostSpeed = 5.5f;
     // ゴールの小部屋の中心 (LED の場所)。
     public const float GoalX = 17.1f;
     public const float GoalZ = 5.6f;
+    // 現在地マーカーの高さ: ドックの上と、ゴールの LED の上。
+    public const float CurrentMarkerDockOffset = 0.04f;
+    public const float GoalMarkerHeight = -0.08f;
     // 粒の数えに使う配列 (長さが粒の総数)。
     public static readonly float[] ChargeParticlePositions = { -8f, -7.4f, -5.8f, -3f, 0.2f, 6.8f, 9.5f, 10.6f, 12.2f, 9.4f, 13.4f, 15f, -15f, -8.2f, 17f, 17.3f };
 }
