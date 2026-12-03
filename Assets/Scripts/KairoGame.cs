@@ -48,7 +48,6 @@ public sealed partial class KairoGame : MonoBehaviour
     private int spinStepIndex;
     private float spinStepDegrees;
     private float spinStopTimer;
-    private bool spinStepOvershot;
     private float progress;
     private float charge;
     private float chargeLastSwayTime = -1f;

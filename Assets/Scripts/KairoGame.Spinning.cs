@@ -13,7 +13,6 @@ public sealed partial class KairoGame
         spinStepIndex = 0;
         spinStepDegrees = completion * charge * GameTuning.ChargeCarryConversion;
         spinStopTimer = 0f;
-        spinStepOvershot = false;
         // 先行分だけで最初の要素が完了の範囲に達する場合は、その要素は完了した状態で始める。
         CompleteCarriedSteps();
         RefreshSpinProgress();
@@ -83,10 +82,11 @@ public sealed partial class KairoGame
         float completion = GameTuning.NodeTotalDegrees(nodeIndex);
 
         // 今の要素の向きに回した量だけを積算する。逆向きは積算しない。
+        // 積算は目標量＋許容幅で止める。行き過ぎても、溜めた進みが失われることはない。
         if (input.RotationDirection == step.Direction)
         {
-            spinStepDegrees += Mathf.Abs(input.RotationDeltaDegrees);
-            spinStepOvershot = false;
+            spinStepDegrees = Mathf.Min(spinStepDegrees + Mathf.Abs(input.RotationDeltaDegrees),
+                step.Degrees + GameTuning.SpinStepToleranceDegrees);
             RefreshSpinProgress();
             float ratio = progress / completion;
             Transform screw = screws[nodeIndex];
@@ -100,16 +100,6 @@ public sealed partial class KairoGame
             Transform door = doors[nodeIndex];
             Vector3 doorBase = doorBasePositions[nodeIndex];
             door.position = new Vector3(doorBase.x, doorBase.y + ratio * GameTuning.DoorOpenHeight, doorBase.z);
-        }
-
-        // 目標量＋許容幅を超えて回しすぎたら、その要素の積算だけを 0 に戻してやり直しにする。
-        // 完了した要素と組み合わせ全体は戻さない。
-        if (spinStepDegrees > step.Degrees + GameTuning.SpinStepToleranceDegrees)
-        {
-            spinStepDegrees = 0f;
-            spinStepOvershot = true;
-            spinStopTimer = 0f;
-            RefreshSpinProgress();
         }
 
         // 目標量から許容幅以内まで回した状態で止まったら、その要素は完了。
@@ -140,7 +130,6 @@ public sealed partial class KairoGame
         spinStepIndex++;
         spinStepDegrees = 0f;
         spinStopTimer = 0f;
-        spinStepOvershot = false;
         RefreshSpinProgress();
         if (spinStepIndex >= GameTuning.NodeCombinations[nodeIndex].Length)
             CompleteNode();
@@ -161,7 +150,6 @@ public sealed partial class KairoGame
         spinStepIndex = 0;
         spinStepDegrees = 0f;
         spinStopTimer = 0f;
-        spinStepOvershot = false;
         SetRouteColor(nodeIndex, GameTuning.RouteCompletedColor);
         if (nodeIndex == GameTuning.SpinNodeCount - 1)
         {
@@ -199,7 +187,7 @@ public sealed partial class KairoGame
     }
 
     // 次に回す向きと残り回数、組み合わせ全体のうち何番目の要素かを、常に見える形にする。
-    // 回しすぎた時と逆向きに回した時の注意も、ここで出す。
+    // 逆向きに回した時の注意も、ここで出す。
     private void UpdateSpinInstruction(ControllerState input = default)
     {
         SpinStep step = GameTuning.NodeCombinations[nodeIndex][spinStepIndex];
@@ -207,8 +195,6 @@ public sealed partial class KairoGame
         string prefix;
         if (input.RotationDirection != 0 && input.RotationDirection != step.Direction)
             prefix = "逆向きに回そう";
-        else if (spinStepOvershot)
-            prefix = "回しすぎた！ もう一度";
         else if (spinStepDegrees >= step.Degrees - GameTuning.SpinStepToleranceDegrees)
             prefix = "止まって決めよう";
         else
