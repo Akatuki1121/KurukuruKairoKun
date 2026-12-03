@@ -78,8 +78,8 @@ public sealed partial class KairoGame
     private void UpdateSpinning(ControllerState input, float deltaTime)
     {
         // かいろくんは置き場所 (ドック) の上で回る。
-        Vector3 dockTarget = docks[nodeIndex].position + Vector3.up * 0.48f;
-        ball.position = Vector3.Lerp(ball.position, dockTarget, 1f - Mathf.Exp(-12f * deltaTime));
+        Vector3 dockTarget = docks[nodeIndex].position + Vector3.up * GameTuning.BallDockHeight;
+        ball.position = Vector3.Lerp(ball.position, dockTarget, 1f - Mathf.Exp(-GameTuning.BallDockFollowRate * deltaTime));
 
         SpinStep step = GameTuning.NodeCombinations[nodeIndex][spinStepIndex];
         float completion = GameTuning.NodeTotalDegrees(nodeIndex);
@@ -97,7 +97,7 @@ public sealed partial class KairoGame
                 screwBase.y + ratio * GameTuning.NodeMaxScrewRise[nodeIndex], screwBase.z);
             // 逆ネジの地点では、ネジの見た目の回転方向が入力と反対になる。
             screw.Rotate(Vector3.up,
-                input.RotationDeltaDegrees * 0.35f * GameTuning.NodeDirectionSign[nodeIndex], Space.World);
+                input.RotationDeltaDegrees * GameTuning.ScrewVisualRotationFactor * GameTuning.NodeDirectionSign[nodeIndex], Space.World);
             // この地点のドアは、この地点の進み具合で上がる。開いたドアは開いたまま。
             Transform door = doors[nodeIndex];
             Vector3 doorBase = doorBasePositions[nodeIndex];
@@ -162,7 +162,7 @@ public sealed partial class KairoGame
         spinStepDegrees = 0f;
         spinStopTimer = 0f;
         spinStepOvershot = false;
-        SetRouteColor(nodeIndex, new Color(0.1f, 0.75f, 1f));
+        SetRouteColor(nodeIndex, GameTuning.RouteCompletedColor);
         if (nodeIndex == GameTuning.SpinNodeCount - 1)
         {
             // 回路が全部つながった。あとはゴールの LED まで運ぶだけ。
@@ -188,7 +188,7 @@ public sealed partial class KairoGame
         if (doorRenderer != null && doorRenderer.material.HasProperty("_EmissionColor"))
         {
             doorRenderer.material.EnableKeyword("_EMISSION");
-            doorRenderer.material.SetColor("_EmissionColor", new Color(0.1f, 0.5f, 0.65f));
+            doorRenderer.material.SetColor("_EmissionColor", GameTuning.DoorGoalGlowColor);
         }
         SetInstruction($"ゴール！ クリア！  タイム {Time.time - gameStartTime:0.0} 秒  •  R で最初から");
     }

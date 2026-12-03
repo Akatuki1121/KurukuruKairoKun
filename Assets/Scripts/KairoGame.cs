@@ -216,11 +216,11 @@ public sealed partial class KairoGame : MonoBehaviour
             if (show)
             {
                 if (goalOpen)
-                    currentMarker.position = new Vector3(GameTuning.GoalX, -0.08f, GameTuning.GoalZ);
+                    currentMarker.position = new Vector3(GameTuning.GoalX, GameTuning.GoalMarkerHeight, GameTuning.GoalZ);
                 else
                 {
                     Vector3 dockPos = docks[nodeIndex].position;
-                    currentMarker.position = new Vector3(dockPos.x, dockPos.y + 0.04f, dockPos.z);
+                    currentMarker.position = new Vector3(dockPos.x, dockPos.y + GameTuning.CurrentMarkerDockOffset, dockPos.z);
                 }
             }
         }

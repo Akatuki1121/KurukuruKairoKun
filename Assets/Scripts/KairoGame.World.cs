@@ -7,8 +7,8 @@ public sealed partial class KairoGame
     {
         for (int i = 0; i < GameTuning.WalkAreaX.Length; i++)
         {
-            if (Mathf.Abs(p.x - GameTuning.WalkAreaX[i]) <= GameTuning.WalkAreaHalfX[i] - 0.3f &&
-                Mathf.Abs(p.z - GameTuning.WalkAreaZ[i]) <= GameTuning.WalkAreaHalfZ[i] - 0.3f)
+            if (Mathf.Abs(p.x - GameTuning.WalkAreaX[i]) <= GameTuning.WalkAreaHalfX[i] - GameTuning.WalkAreaInset &&
+                Mathf.Abs(p.z - GameTuning.WalkAreaZ[i]) <= GameTuning.WalkAreaHalfZ[i] - GameTuning.WalkAreaInset)
                 return true;
         }
         return false;
@@ -52,8 +52,8 @@ public sealed partial class KairoGame
         float dz = position.z - GameTuning.DoorCenterZ[i];
         float along = dx * dirX + dz * dirZ;
         float side = dx * -dirZ + dz * dirX;
-        const float halfThick = 0.28f + 0.38f;
-        const float halfWidth = 1.05f + 0.38f;
+        float halfThick = GameTuning.DoorHalfThickness + GameTuning.CharacterRadius;
+        float halfWidth = GameTuning.DoorHalfWidth + GameTuning.CharacterRadius;
         if (Mathf.Abs(along) >= halfThick || Mathf.Abs(side) >= halfWidth) return;
         float pushed = along >= 0f ? halfThick : -halfThick;
         position.x = GameTuning.DoorCenterX[i] + dirX * pushed + -dirZ * side;
@@ -62,8 +62,8 @@ public sealed partial class KairoGame
 
     private void PushOut(ref Vector3 position, float centerX, float centerZ, float halfX, float halfZ)
     {
-        float ex = halfX + 0.38f;
-        float ez = halfZ + 0.38f;
+        float ex = halfX + GameTuning.CharacterRadius;
+        float ez = halfZ + GameTuning.CharacterRadius;
         float dx = position.x - centerX;
         float dz = position.z - centerZ;
         if (Mathf.Abs(dx) >= ex || Mathf.Abs(dz) >= ez) return;

@@ -11,18 +11,18 @@ public sealed partial class KairoGame
         if (audioSource == null) audioSource = gameObject.AddComponent<AudioSource>();
         audioSource.playOnAwake = false;
         audioSource.loop = false;
-        spinTone = CreateTone(220f, 0.11f);
-        stepTone = CreateTone(440f, 0.08f);
-        successTone = CreateTone(660f, 0.28f);
+        spinTone = CreateTone(GameTuning.SpinToneFrequency, GameTuning.SpinToneDuration);
+        stepTone = CreateTone(GameTuning.StepToneFrequency, GameTuning.StepToneDuration);
+        successTone = CreateTone(GameTuning.SuccessToneFrequency, GameTuning.SuccessToneDuration);
     }
     // カメラは原ゼミちゃんの動きに少しだけついていく。
     private void UpdateCamera(float deltaTime)
     {
         if (cameraTransform == null || hara == null) return;
         Vector3 position = cameraTransform.position;
-        float targetX = Mathf.Clamp(hara.position.x * 0.62f, -9.5f, 9.5f);
-        float targetZ = Mathf.Clamp(hara.position.z * 0.8f - 10.6f, -16.6f, -6.4f);
-        float blend = 1f - Mathf.Exp(-3f * deltaTime);
+        float targetX = Mathf.Clamp(hara.position.x * GameTuning.CameraFollowXFactor, GameTuning.CameraMinX, GameTuning.CameraMaxX);
+        float targetZ = Mathf.Clamp(hara.position.z * GameTuning.CameraFollowZFactor + GameTuning.CameraZOffset, GameTuning.CameraMinZ, GameTuning.CameraMaxZ);
+        float blend = 1f - Mathf.Exp(-GameTuning.CameraFollowResponse * deltaTime);
         position.x = Mathf.Lerp(position.x, targetX, blend);
         position.z = Mathf.Lerp(position.z, targetZ, blend);
         cameraTransform.position = position;
@@ -36,7 +36,7 @@ public sealed partial class KairoGame
         float moveAmount = phase == Phase.Carrying && (!sleepEnabled || !awake || awakeTimer <= 0f)
             ? Mathf.InverseLerp(GameTuning.TiltDeadZone, GameTuning.CarryMaximumTilt, tiltMagnitude)
             : 0f;
-        haraAnimator.SetFloat("Speed", moveAmount, 0.1f, Time.deltaTime);
+        haraAnimator.SetFloat("Speed", moveAmount, GameTuning.AnimatorDampTime, Time.deltaTime);
         haraAnimator.SetBool("IsCarrying", phase == Phase.Carrying);
         haraAnimator.SetBool("IsSpinning", phase == Phase.Spinning);
     }
@@ -52,12 +52,12 @@ public sealed partial class KairoGame
         if (audioSource == null) return;
         bool turning = input.RotationDirection != 0;
         audioSource.pitch = Mathf.Lerp(audioSource.pitch,
-            0.7f + Mathf.Clamp01(input.RotationSpeedDegreesPerSecond / 480f) * 1.1f, Time.deltaTime * 8f);
-        audioSource.volume = turning ? 0.18f : 0f;
+            GameTuning.SpinSoundBasePitch + Mathf.Clamp01(input.RotationSpeedDegreesPerSecond / GameTuning.SpinSoundPitchSpeed) * GameTuning.SpinSoundPitchRange, Time.deltaTime * GameTuning.SpinSoundPitchResponse);
+        audioSource.volume = turning ? GameTuning.SpinSoundVolume : 0f;
         if (Time.time >= lastPitchUpdate && turning)
         {
             if (!audioSource.isPlaying) audioSource.PlayOneShot(spinTone);
-            lastPitchUpdate = Time.time + 0.18f;
+            lastPitchUpdate = Time.time + GameTuning.SpinSoundUpdateInterval;
         }
     }
 
@@ -174,7 +174,7 @@ public sealed partial class KairoGame
         for (int i = 0; i < samples.Length; i++)
         {
             samples[i] = Mathf.Sin(2f * Mathf.PI * frequency * i / sampleRate) *
-                (1f - i / (float)sampleCount) * 0.35f;
+                (1f - i / (float)sampleCount) * GameTuning.ToneAmplitude;
         }
         clip.SetData(samples, 0);
         return clip;

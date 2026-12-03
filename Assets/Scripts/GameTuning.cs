@@ -106,6 +106,39 @@ public static class GameTuning
     public const float BallChargeEmission = 1.8f;
     public const float BallFullChargeFlashEmission = 4.5f;
     public const float BallFlashDuration = 0.12f;
+    // ドックの上で回る時の、かいろくんの浮き上がりと追従の速さ。
+    public const float BallDockHeight = 0.48f;
+    public const float BallDockFollowRate = 12f;
+    // ネジの見た目の回転: 入力の回転量に対する、見た目の回転の割合。
+    public const float ScrewVisualRotationFactor = 0.35f;
+    // 回転音: 速さで変わるピッチと音量、音の出し直しの間隔。
+    public const float SpinSoundBasePitch = 0.7f;
+    public const float SpinSoundPitchRange = 1.1f;
+    public const float SpinSoundPitchSpeed = 480f;
+    public const float SpinSoundPitchResponse = 8f;
+    public const float SpinSoundVolume = 0.18f;
+    public const float SpinSoundUpdateInterval = 0.18f;
+    // 生成トーン: 回転中の音・要素完了の手応え・ネジ完了の成功音。
+    public const float SpinToneFrequency = 220f;
+    public const float SpinToneDuration = 0.11f;
+    public const float StepToneFrequency = 440f;
+    public const float StepToneDuration = 0.08f;
+    public const float SuccessToneFrequency = 660f;
+    public const float SuccessToneDuration = 0.28f;
+    // 生成トーンの音量。
+    public const float ToneAmplitude = 0.35f;
+    // カメラの追従: 原ゼミちゃんの位置に対する画面の寄せ方と、動ける範囲。
+    public const float CameraFollowXFactor = 0.62f;
+    public const float CameraMinX = -9.5f;
+    public const float CameraMaxX = 9.5f;
+    public const float CameraFollowZFactor = 0.8f;
+    public const float CameraZOffset = -10.6f;
+    public const float CameraMinZ = -16.6f;
+    public const float CameraMaxZ = -6.4f;
+    public const float CameraFollowResponse = 3f;
+    // 回路とドアの色: つながった回路の色、ゴール時のドアの光。
+    public static readonly Color RouteCompletedColor = new Color(0.1f, 0.75f, 1f);
+    public static readonly Color DoorGoalGlowColor = new Color(0.1f, 0.5f, 0.65f);
     public static readonly Color BallChargeColor = new Color(0.05f, 0.42f, 0.95f);
     public static readonly Color BallFullChargeColor = new Color(0.35f, 0.9f, 1f);
     // スピン (金庫式) の組み合わせ: 入力する向き (+1 右回り / -1 左回り) と目標回転量 (度) の並び。
@@ -141,6 +174,14 @@ public static class GameTuning
     public static readonly float[] WalkAreaHalfX = { 4.5f, 4.2f, 4f, 0.9f, 1.6f, 3.95f, 2.25f, 1.6f, 0.7f, 2.45f, 0.95f, 2.45f };
     public static readonly float[] WalkAreaHalfZ = { 4f, 3.8f, 3.6f, 1.3f, 2.75f, 1.6f, 1.6f, 3.05f, 1.3f, 0.65f, 2.5f, 0.75f };
     // ドア (各部屋の出口)。中心と、抜ける向き (ドアはその向きを塞ぐ)。
+    // 当たり判定: 原ゼミちゃんの体の半径、ドアの厚みと幅の半分。
+    public const float CharacterRadius = 0.38f;
+    // アニメーターの Speed へ渡す時の、なめらかにする時間。
+    public const float AnimatorDampTime = 0.1f;
+    // 歩ける範囲の判定: 各矩形を四方この分だけ狭めて判定する。
+    public const float WalkAreaInset = 0.3f;
+    public const float DoorHalfThickness = 0.28f;
+    public const float DoorHalfWidth = 1.05f;
     public static readonly float[] DoorCenterX = { -8f, 7.6f, 16.2f };
     public static readonly float[] DoorCenterZ = { 0.8f, -3.4f, 5.6f };
     public static readonly float[] DoorDirX = { 0f, 1f, 1f };
@@ -168,6 +209,9 @@ public static class GameTuning
     // ゴールの小部屋の中心 (LED の場所)。
     public const float GoalX = 17.1f;
     public const float GoalZ = 5.6f;
+    // 現在地マーカーの高さ: ドックの上と、ゴールの LED の上。
+    public const float CurrentMarkerDockOffset = 0.04f;
+    public const float GoalMarkerHeight = -0.08f;
     // 粒の数えに使う配列 (長さが粒の総数)。
     public static readonly float[] ChargeParticlePositions = { -8f, -7.4f, -5.8f, -3f, 0.2f, 6.8f, 9.5f, 10.6f, 12.2f, 9.4f, 13.4f, 15f, -15f, -8.2f, 17f, 17.3f };
 }

@@ -6,6 +6,8 @@ using UnityEngine;
 public sealed class SerialGameInput : IGameInput, IDisposable
 {
     private const int BaudRate = 115200;
+    private const int SerialReadTimeoutMilliseconds = 1;
+    private const int SerialFieldCount = 6;
     private const string StartMarker = "S";
     private const string EndMarker = "E";
     private readonly SerialPort port;
@@ -22,7 +24,7 @@ public sealed class SerialGameInput : IGameInput, IDisposable
         try
         {
             port = new SerialPort(portName, BaudRate);
-            port.ReadTimeout = 1;
+            port.ReadTimeout = SerialReadTimeoutMilliseconds;
             port.Open();
         }
         catch (Exception exception)
@@ -67,7 +69,7 @@ public sealed class SerialGameInput : IGameInput, IDisposable
     {
         // S,deltaDegrees,speedDegreesPerSecond,direction,tiltX,tiltY,shake,E
         string[] fields = payload.Split(',');
-        if (fields.Length != 6) return;
+        if (fields.Length != SerialFieldCount) return;
         if (!float.TryParse(fields[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float delta) ||
             !float.TryParse(fields[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float speed) ||
             !int.TryParse(fields[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int direction) ||
