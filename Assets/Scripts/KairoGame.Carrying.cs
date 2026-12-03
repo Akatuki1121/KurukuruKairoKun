@@ -105,10 +105,10 @@ public sealed partial class KairoGame
                 Quaternion.Euler(wobble, 0f, wobble), 1f - Mathf.Exp(-GameTuning.BallShakeVisualResponse * deltaTime));
         }
 
+        UpdateCharge(input, deltaTime);
         UpdateSleep(input, deltaTime, shakeIntensity);
 
-        // 加速帯は撤去済み (調整値は削除、シーンの金の帯は残置)。粒の調整値は残すが、
-        // 運搬の自動移動や帯電加算には使わない。
+        // 加速帯は撤去済み (調整値は削除、シーンの金の帯は残置)。粒の調整値は帯電には使わない。
 
         if (goalOpen)
         {
@@ -154,6 +154,31 @@ public sealed partial class KairoGame
                 impactContribution = GameTuning.ShakeSliderImpact;
         }
         return Mathf.Clamp01(speedContribution * roughnessMultiplier + inputContribution + impactContribution);
+    }
+
+    // 帯電 (貯金): 抱えている間、少しずつ溜まる。
+    // 揺れの打点が一定の間隔 (拍) に合うと速く溜まり、ガタついている間は溜まりが遅くなる。
+    // 拍に合わなくても、溜まった分が減ることはない。
+    private void UpdateCharge(ControllerState input, float deltaTime)
+    {
+        float rateScale = shakeIntensity > GameTuning.ChargeJoltThreshold
+            ? GameTuning.ChargeJoltRateScale
+            : 1f;
+        charge = Mathf.Clamp01(charge + GameTuning.ChargeRate * rateScale * deltaTime);
+
+        // 揺れの打点: 入力の揺れの強さがしきい値を上向きに越えた所を 1 打とする。
+        bool swayHigh = input.ShakeIntensity >= GameTuning.ChargeSwayThreshold;
+        if (swayHigh && !chargeSwayHigh)
+        {
+            if (chargeLastSwayTime >= 0f)
+            {
+                float interval = Time.time - chargeLastSwayTime;
+                if (Mathf.Abs(interval - GameTuning.BeatIntervalSeconds) <= GameTuning.BeatWindowSeconds)
+                    charge = Mathf.Clamp01(charge + GameTuning.BeatChargeRate);
+            }
+            chargeLastSwayTime = Time.time;
+        }
+        chargeSwayHigh = swayHigh;
     }
 
     private void UpdateSleep(ControllerState input, float deltaTime, float currentShake)

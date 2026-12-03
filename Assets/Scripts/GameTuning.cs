@@ -95,10 +95,18 @@ public static class GameTuning
     public const float SerialTiltChangeNormalization = 3.0f;
     public const float SerialShakeFlagIntensity = 0.9f;
 
+    // 帯電 (貯金) の溜まり方: 抱えている間の基本の速さと、拍に合った揺れの打点ごとの増え方。
+    // 打点の間隔が BeatIntervalSeconds の前後 BeatWindowSeconds に収まると、拍に合ったものとして数える。
+    public const float ChargeRate = 0.025f;
     public const float BeatIntervalSeconds = 0.8f;
     public const float BeatWindowSeconds = 0.16f;
-    public const float ChargeRate = 0.025f;
     public const float BeatChargeRate = 0.18f;
+    // 揺れの打点とみなす、入力の揺れの強さのしきい値 (上向きに越えた所を 1 打とする)。
+    public const float ChargeSwayThreshold = 0.5f;
+    // ガタつきの扱い: 合成した揺れの強さがこのしきい値を超えている間は、
+    // 基本の溜まり方が ChargeJoltRateScale の割合に落ちる (減ることはない)。
+    public const float ChargeJoltThreshold = 0.8f;
+    public const float ChargeJoltRateScale = 0.5f;
     public const float ChargePerParticle = 0.12f;
     public const float ParticlePickupRadius = 0.34f;
 

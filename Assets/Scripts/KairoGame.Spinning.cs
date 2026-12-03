@@ -9,13 +9,9 @@ public sealed partial class KairoGame
         carryVelocity = Vector3.zero;
         carrySpeedRatio = 0f;
         float completion = GameTuning.NodeTotalDegrees(nodeIndex);
-        float carryCharge = charge;
-        // 帯電の持ち越し: 残っていた帯電の分だけ、最初の要素の積算が進んだ状態で始める。
-        // 1 本目で眠りが未有効の時だけは 0 から。
+        // 貯金の持ち越し: 抱えている間に溜まった帯電の分だけ、最初の要素の積算が進んだ状態で始める。
         spinStepIndex = 0;
-        spinStepDegrees = nodeIndex == 0 && !sleepEnabled
-            ? 0f
-            : completion * carryCharge * GameTuning.ChargeCarryConversion;
+        spinStepDegrees = completion * charge * GameTuning.ChargeCarryConversion;
         spinStopTimer = 0f;
         spinStepOvershot = false;
         // 先行分だけで最初の要素が完了の範囲に達する場合は、その要素は完了した状態で始める。
@@ -159,7 +155,9 @@ public sealed partial class KairoGame
         sleepDepth = Mathf.Clamp01(GameTuning.NodeTotalDegrees(nodeIndex) / GameTuning.SleepInitialReferenceDegrees) * GameTuning.SleepMaximum;
         awake = false;
         awakeTimer = 0f;
-        charge = 1f;
+        // 貯金はこのネジの開始で使い切る分として、運搬のたびに溜め直す。
+        // 完了の瞬間の閃光は flashUntil 側で出す。
+        charge = 0f;
         spinStepIndex = 0;
         spinStepDegrees = 0f;
         spinStopTimer = 0f;
