@@ -28,6 +28,19 @@ public static class GameTuning
     public const float CarryMaximumTilt = 1.0f;
     public const float CarryLeanDegrees = 10f;
     public const float CarryLeanResponse = 10f;
+    // 傾きへの応答の曲線: デッドゾーンを超えた分をこの指数で曲げる。
+    // 小さい傾きでは細かく、大きく傾けた時にしっかり進む (1 で直線)。
+    public const float CarryResponseExponent = 1.4f;
+    // 速度の付き方: 目標速度へ近づく加速度と、止まる時の減速度 (どちらも毎秒)。
+    // 減速度を加速度より強くして、ドックの前での収まりを良くする。
+    public const float CarryAcceleration = 10f;
+    public const float CarryDeceleration = 14f;
+    // 足元の段差へ体が追いつく速さ (指数平滑の応答)。
+    public const float CarryGroundFollowRate = 12f;
+    // ドックの到着点へ近づいたら、目標速度を落として止まりやすくする。
+    // 落とし始める距離と、間際での速度の割合の下限。
+    public const float CarryDockApproachRadius = 0.7f;
+    public const float CarryDockApproachMinScale = 0.35f;
     public const float BallCarryOffsetX = 0.65f;
     public const float BallCarryOffsetY = 0.7f;
     public const float BallCarryFollowRate = 14f;
@@ -136,6 +149,8 @@ public static class GameTuning
     public const float CameraMinZ = -16.6f;
     public const float CameraMaxZ = -6.4f;
     public const float CameraFollowResponse = 3f;
+    // カメラの先読み: 進んでいる先を少しだけ早く映して、追随の遅れを目立たなくする。
+    public const float CameraLookAheadTime = 0.3f;
     // 回路とドアの色: つながった回路の色、ゴール時のドアの光。
     public static readonly Color RouteCompletedColor = new Color(0.1f, 0.75f, 1f);
     public static readonly Color DoorGoalGlowColor = new Color(0.1f, 0.5f, 0.65f);

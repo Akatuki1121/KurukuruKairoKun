@@ -6,6 +6,8 @@ public sealed partial class KairoGame
     private void BeginSpinning()
     {
         phase = Phase.Spinning;
+        carryVelocity = Vector3.zero;
+        carrySpeedRatio = 0f;
         float completion = GameTuning.NodeTotalDegrees(nodeIndex);
         float carryCharge = charge;
         // 帯電の持ち越し: 残っていた帯電の分だけ、最初の要素の積算が進んだ状態で始める。

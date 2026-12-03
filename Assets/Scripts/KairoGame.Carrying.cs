@@ -17,10 +17,11 @@ public sealed partial class KairoGame
         Vector2 tilt = input.Tilt;
         float tiltMagnitude = tilt.magnitude;
         Vector2 moveDirection = tiltMagnitude > GameTuning.TiltDeadZone ? tilt.normalized : Vector2.zero;
-        float moveScale = tiltMagnitude <= GameTuning.TiltDeadZone
+        float tiltRatio = tiltMagnitude <= GameTuning.TiltDeadZone
             ? 0f
             : Mathf.Clamp01((tiltMagnitude - GameTuning.TiltDeadZone) /
                 (GameTuning.CarryMaximumTilt - GameTuning.TiltDeadZone));
+        float moveScale = Mathf.Pow(tiltRatio, GameTuning.CarryResponseExponent);
         bool canMove = !sleepEnabled || !awake || awakeTimer <= 0f;
         if (sleepEnabled && awake && awakeTimer > 0f)
         {
@@ -29,34 +30,68 @@ public sealed partial class KairoGame
         }
         if (!canMove) moveScale = 0f;
 
+        // ドックの到着点が近い時は、目標速度を落として止まりやすくする。
+        if (!goalOpen && !nodeCompleted[nodeIndex])
+        {
+            float arrivalDistance = Vector2.Distance(
+                new Vector2(hara.position.x, hara.position.z), ArrivalTarget());
+            if (arrivalDistance < GameTuning.CarryDockApproachRadius)
+            {
+                moveScale *= Mathf.Lerp(GameTuning.CarryDockApproachMinScale, 1f,
+                    arrivalDistance / GameTuning.CarryDockApproachRadius);
+            }
+        }
+
+        // 速度を持たせて、発進と停止がなめらかにつながるようにする。
+        Vector3 targetVelocity = new Vector3(moveDirection.x, 0f, moveDirection.y) *
+            (GameTuning.CarryMaximumSpeed * moveScale);
+        float velocityRate = targetVelocity.sqrMagnitude > carryVelocity.sqrMagnitude
+            ? GameTuning.CarryAcceleration
+            : GameTuning.CarryDeceleration;
+        carryVelocity = Vector3.MoveTowards(carryVelocity, targetVelocity, velocityRate * deltaTime);
+        carrySpeedRatio = carryVelocity.magnitude / GameTuning.CarryMaximumSpeed;
+
         Vector3 position = hara.position;
         Vector3 beforeMove = position;
-        float moveSpeed = GameTuning.CarryMaximumSpeed * moveScale;
-        position.x += moveDirection.x * moveSpeed * deltaTime;
-        position.z += moveDirection.y * moveSpeed * deltaTime;
+        position += carryVelocity * deltaTime;
         if (!InsideWalkArea(position))
         {
             Vector3 tryX = beforeMove;
             tryX.x = position.x;
-            if (InsideWalkArea(tryX)) position = tryX;
+            if (InsideWalkArea(tryX))
+            {
+                position = tryX;
+                carryVelocity.z = 0f;
+            }
             else
             {
                 Vector3 tryZ = beforeMove;
                 tryZ.z = position.z;
-                position = InsideWalkArea(tryZ) ? tryZ : beforeMove;
+                if (InsideWalkArea(tryZ))
+                {
+                    position = tryZ;
+                    carryVelocity.x = 0f;
+                }
+                else
+                {
+                    position = beforeMove;
+                    carryVelocity = Vector3.zero;
+                }
             }
         }
         ResolveObstacles(ref position);
 
         float groundY = GroundHeightAt(position.x, position.z);
-        position.y = groundY;
+        position.y = Mathf.Lerp(position.y, groundY,
+            1f - Mathf.Exp(-GameTuning.CarryGroundFollowRate * deltaTime));
         hara.position = position;
-        Quaternion leanTarget = Quaternion.Euler(moveDirection.y * GameTuning.CarryLeanDegrees,
-            0f, -moveDirection.x * GameTuning.CarryLeanDegrees);
+        Quaternion leanTarget = Quaternion.Euler(
+            carryVelocity.z / GameTuning.CarryMaximumSpeed * GameTuning.CarryLeanDegrees,
+            0f, -carryVelocity.x / GameTuning.CarryMaximumSpeed * GameTuning.CarryLeanDegrees);
         hara.rotation = Quaternion.Slerp(hara.rotation, leanTarget,
             1f - Mathf.Exp(-GameTuning.CarryLeanResponse * deltaTime));
 
-        shakeIntensity = CalculateShakeIntensity(moveSpeed, position, input);
+        shakeIntensity = CalculateShakeIntensity(carryVelocity.magnitude, position, input);
         float sleepRatio = sleepEnabled && !awake ? sleepDepth / GameTuning.SleepMaximum : 0f;
         Vector3 carryTarget = hara.position + Vector3.right * GameTuning.BallCarryOffsetX +
             Vector3.up * (GameTuning.BallCarryOffsetY + Mathf.Sin(Time.time * GameTuning.BallSleepBobFrequency) *
@@ -82,11 +117,17 @@ public sealed partial class KairoGame
             return;
         }
 
-        Vector2 target = new Vector2(docks[nodeIndex].position.x + GameTuning.DockArrivalOffsetX * GameTuning.ArrivalSide[nodeIndex],
-            docks[nodeIndex].position.z);
+        Vector2 target = ArrivalTarget();
         Vector2 flat = new Vector2(hara.position.x, hara.position.z);
         if (!nodeCompleted[nodeIndex] && Vector2.Distance(flat, target) <= GameTuning.NodeArrivalDistance)
             BeginSpinning();
+    }
+
+    // ドックの前で止まる位置 (ドックの脇の、到着判定の中心)。
+    private Vector2 ArrivalTarget()
+    {
+        return new Vector2(docks[nodeIndex].position.x + GameTuning.DockArrivalOffsetX * GameTuning.ArrivalSide[nodeIndex],
+            docks[nodeIndex].position.z);
     }
 
     private float CalculateShakeIntensity(float speed, Vector3 position, ControllerState input)

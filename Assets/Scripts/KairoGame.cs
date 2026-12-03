@@ -37,6 +37,8 @@ public sealed partial class KairoGame : MonoBehaviour
     private Transform currentMarker;
     private Transform[] roughnessMarkers;
     private Transform sliderBlock;
+    private Vector3 carryVelocity;
+    private float carrySpeedRatio;
     private float gameStartTime;
     private AudioSource audioSource;
     private AudioClip spinTone;

@@ -20,8 +20,8 @@ public sealed partial class KairoGame
     {
         if (cameraTransform == null || hara == null) return;
         Vector3 position = cameraTransform.position;
-        float targetX = Mathf.Clamp(hara.position.x * GameTuning.CameraFollowXFactor, GameTuning.CameraMinX, GameTuning.CameraMaxX);
-        float targetZ = Mathf.Clamp(hara.position.z * GameTuning.CameraFollowZFactor + GameTuning.CameraZOffset, GameTuning.CameraMinZ, GameTuning.CameraMaxZ);
+        float targetX = Mathf.Clamp((hara.position.x + carryVelocity.x * GameTuning.CameraLookAheadTime) * GameTuning.CameraFollowXFactor, GameTuning.CameraMinX, GameTuning.CameraMaxX);
+        float targetZ = Mathf.Clamp((hara.position.z + carryVelocity.z * GameTuning.CameraLookAheadTime) * GameTuning.CameraFollowZFactor + GameTuning.CameraZOffset, GameTuning.CameraMinZ, GameTuning.CameraMaxZ);
         float blend = 1f - Mathf.Exp(-GameTuning.CameraFollowResponse * deltaTime);
         position.x = Mathf.Lerp(position.x, targetX, blend);
         position.z = Mathf.Lerp(position.z, targetZ, blend);
@@ -32,10 +32,7 @@ public sealed partial class KairoGame
     private void UpdateAnimator(ControllerState input)
     {
         if (haraAnimator == null) return;
-        float tiltMagnitude = Mathf.Max(Mathf.Abs(input.Tilt.x), Mathf.Abs(input.Tilt.y));
-        float moveAmount = phase == Phase.Carrying && (!sleepEnabled || !awake || awakeTimer <= 0f)
-            ? Mathf.InverseLerp(GameTuning.TiltDeadZone, GameTuning.CarryMaximumTilt, tiltMagnitude)
-            : 0f;
+        float moveAmount = phase == Phase.Carrying ? carrySpeedRatio : 0f;
         haraAnimator.SetFloat("Speed", moveAmount, GameTuning.AnimatorDampTime, Time.deltaTime);
         haraAnimator.SetBool("IsCarrying", phase == Phase.Carrying);
         haraAnimator.SetBool("IsSpinning", phase == Phase.Spinning);
