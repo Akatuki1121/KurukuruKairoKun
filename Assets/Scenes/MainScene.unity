@@ -162,8 +162,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d6aa608e52ce09d47bde76e5b931b579, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ControllerInput
-  useSerialInput: 0
-  portName: COM3
+  useSerialInput: 1
+  portName: COM4
 --- !u!4 &674564071
 Transform:
   m_ObjectHideFlags: 0
