@@ -11,9 +11,10 @@ public sealed partial class KairoGame
         if (audioSource == null) audioSource = gameObject.AddComponent<AudioSource>();
         audioSource.playOnAwake = false;
         audioSource.loop = false;
+        // Unity 側で鳴らすのは、速さでピッチが変わる回転音だけ (2026-12-07 の決定)。
+        // 要素完了とネジ完了の音は、手の中のコントローラーから鳴る方が伝わるため DFPlayer 側で、
+        // ゲーム側は完了の合図をシリアルへ送る所までを担う (NotifyController)。
         spinTone = CreateTone(GameTuning.SpinToneFrequency, GameTuning.SpinToneDuration);
-        stepTone = CreateTone(GameTuning.StepToneFrequency, GameTuning.StepToneDuration);
-        successTone = CreateTone(GameTuning.SuccessToneFrequency, GameTuning.SuccessToneDuration);
     }
     // カメラは原ゼミちゃんの動きに少しだけついていく。
     private void UpdateCamera(float deltaTime)
@@ -58,15 +59,12 @@ public sealed partial class KairoGame
         }
     }
 
-    private void PlaySuccess()
+    // 完了の合図をコントローラー側へ送る。受け側が DFPlayer の効果音へつなぐ前提で、
+    // ゲーム側は合図を出す所まで (2026-12-07 の音の出し先の決定に合わせた分担)。
+    // P = 金庫式の要素が 1 つ完了、C = ネジが 1 本完了、F = ゴール。
+    private void NotifyController(string marker)
     {
-        if (audioSource != null && successTone != null) audioSource.PlayOneShot(successTone);
-    }
-
-    // 金庫式の要素が 1 つ完了した時の、小さな手応えの音。完了時の成功音とは別の音。
-    private void PlayStep()
-    {
-        if (audioSource != null && stepTone != null) audioSource.PlayOneShot(stepTone);
+        if (controllerInput != null) controllerInput.SendSerialLine(marker);
     }
 
     private void UpdateBallChargeVisual()

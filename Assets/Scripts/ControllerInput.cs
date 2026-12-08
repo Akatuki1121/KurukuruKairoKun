@@ -68,7 +68,6 @@ public sealed class ControllerInput : MonoBehaviour
 {
     [SerializeField] private bool useSerialInput;
     [SerializeField] private string portName = "COM3";
-    private IGameInput activeInput;
     private DebugGameInput debugInput;
     private SerialGameInput serialInput;
     public ControllerState State { get; private set; }
@@ -77,13 +76,44 @@ public sealed class ControllerInput : MonoBehaviour
     {
         debugInput = new DebugGameInput();
         serialInput = useSerialInput ? new SerialGameInput(portName) : null;
-        bool serialReady = serialInput != null && serialInput.IsAvailable;
-        if (useSerialInput && !serialReady)
-            Debug.LogWarning("Serial input is not available. Falling back to debug input.");
-        activeInput = serialReady ? (IGameInput)serialInput : debugInput;
+        if (useSerialInput && (serialInput == null || !serialInput.IsAvailable))
+            Debug.LogWarning("Serial input is not available yet. Debug input works and serial keeps retrying.");
     }
 
-    private void Update() { State = activeInput.Read(Time.deltaTime); }
+    private void Update()
+    {
+        // シリアルとデバッグ入力は片方だけを選ばず、両方を読んで合成する。
+        // コントローラーが繋がっている時でも、キーボードとマウスで操作できる。
+        ControllerState state = debugInput.Read(Time.deltaTime);
+        if (serialInput != null) state = Merge(state, serialInput.Read(Time.deltaTime));
+        State = state;
+    }
+
+    // 傾きはより大きく倒れている方を採り、回転は両方の変化量を足す。
+    // 振りはどちらかで起きていれば成立として、強さは大きい方を残す。
+    private static ControllerState Merge(ControllerState debug, ControllerState serial)
+    {
+        float rotationDelta = debug.RotationDeltaDegrees + serial.RotationDeltaDegrees;
+        int rotationDirection = rotationDelta > 0f ? 1 : rotationDelta < 0f ? -1
+            : debug.RotationDirection != 0 ? debug.RotationDirection : serial.RotationDirection;
+        return new ControllerState
+        {
+            RotationDeltaDegrees = rotationDelta,
+            RotationSpeedDegreesPerSecond = Mathf.Max(debug.RotationSpeedDegreesPerSecond,
+                serial.RotationSpeedDegreesPerSecond),
+            RotationDirection = rotationDirection,
+            Tilt = serial.Tilt.magnitude > debug.Tilt.magnitude ? serial.Tilt : debug.Tilt,
+            Shaken = debug.Shaken || serial.Shaken,
+            ShakeIntensity = Mathf.Max(debug.ShakeIntensity, serial.ShakeIntensity)
+        };
+    }
+
+    // ゲーム側からコントローラー側への合図 (完了音の DFPlayer 側への受け渡し用)。
+    public void SendSerialLine(string line)
+    {
+        serialInput?.SendLine(line);
+    }
+
     private void OnDestroy() { serialInput?.Dispose(); }
 }
 

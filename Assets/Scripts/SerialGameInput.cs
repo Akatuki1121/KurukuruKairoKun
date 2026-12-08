@@ -10,33 +10,87 @@ public sealed class SerialGameInput : IGameInput, IDisposable
     private const int SerialFieldCount = 6;
     private const string StartMarker = "S";
     private const string EndMarker = "E";
-    private readonly SerialPort port;
+    // 接続できない間、開き直しを試みる間隔 (秒)。再生の開始時点で受け側が
+    // まだ繋がっていなくても、後から繋がればそのまま使い始められるようにする。
+    private const float ReconnectIntervalSeconds = 1f;
+    private readonly string preferredPortName;
+    private SerialPort port;
+    private float reconnectTimer;
     private string pending = string.Empty;
     private ControllerState latest;
     private bool disposed;
     private Vector2 previousTilt;
     private bool hasPreviousTilt;
+    private Vector2 neutralTilt;
+    private bool hasNeutralTilt;
     public bool IsAvailable => port != null && port.IsOpen && !disposed;
 
     public SerialGameInput(string portName)
     {
-        if (string.IsNullOrWhiteSpace(portName)) return;
+        preferredPortName = portName;
+        if (!TryOpen())
+            Debug.LogWarning("Serial input is not available yet. Will keep retrying.");
+    }
+
+    // 指定のポートをまず試し、無ければ今あるポートを順に試す。
+    // USB の挿し直しでポート番号が変わっても (COM3 と COM4 のような入れ替わりでも)、
+    // 受け側へ繋ぎ直せるようにするため。開けた時だけ true。
+    private bool TryOpen()
+    {
+        if (disposed || string.IsNullOrWhiteSpace(preferredPortName)) return false;
+        if (TryOpenPort(preferredPortName)) return true;
+        string[] availablePorts;
+        try { availablePorts = SerialPort.GetPortNames(); }
+        catch (Exception) { return false; }
+        foreach (string candidate in availablePorts)
+        {
+            if (candidate == preferredPortName) continue;
+            if (TryOpenPort(candidate)) return true;
+        }
+        return false;
+    }
+
+    private bool TryOpenPort(string candidate)
+    {
+        SerialPort candidatePort = null;
         try
         {
-            port = new SerialPort(portName, BaudRate);
-            port.ReadTimeout = SerialReadTimeoutMilliseconds;
-            port.Open();
+            candidatePort = new SerialPort(candidate, BaudRate);
+            candidatePort.ReadTimeout = SerialReadTimeoutMilliseconds;
+            candidatePort.Open();
+            port = candidatePort;
+            pending = string.Empty;
+            return true;
         }
-        catch (Exception exception)
+        catch (Exception)
         {
-            Debug.LogWarning("Serial input unavailable: " + exception.Message);
-            port = null;
+            try { candidatePort?.Dispose(); } catch (Exception) { }
+            return false;
         }
+    }
+
+    private void ClosePort()
+    {
+        if (port == null) return;
+        try { if (port.IsOpen) port.Close(); } catch (Exception) { }
+        try { port.Dispose(); } catch (Exception) { }
+        port = null;
     }
 
     public ControllerState Read(float deltaTime)
     {
-        if (port == null || !port.IsOpen || disposed) return default;
+        if (disposed) return default;
+        if (port == null || !port.IsOpen)
+        {
+            // 繋がっていない間は、間隔を空けて開き直しを試み続ける。
+            reconnectTimer += deltaTime;
+            if (reconnectTimer >= ReconnectIntervalSeconds)
+            {
+                reconnectTimer = 0f;
+                TryOpen();
+            }
+            return default;
+        }
         try
         {
             pending += port.ReadExisting();
@@ -57,7 +111,11 @@ public sealed class SerialGameInput : IGameInput, IDisposable
         }
         catch (Exception exception)
         {
+            // 読み取りで落ちた時は、そのポートは閉じて開き直しの対象にする。
+            // 落ちたまま毎フレーム読み続けると、警告だけが積み上がって直らないため。
             Debug.LogWarning("Serial read failed: " + exception.Message);
+            ClosePort();
+            return default;
         }
 
         ControllerState result = latest;
@@ -69,7 +127,10 @@ public sealed class SerialGameInput : IGameInput, IDisposable
     {
         // S,deltaDegrees,speedDegreesPerSecond,direction,tiltX,tiltY,shake,E
         string[] fields = payload.Split(',');
-        if (fields.Length != SerialFieldCount) return;
+        // フレームは E の直前に区切りのカンマが入るため、末尾の空の要素はフィールドとして数えない。
+        int fieldCount = fields.Length;
+        while (fieldCount > 0 && fields[fieldCount - 1].Length == 0) fieldCount--;
+        if (fieldCount != SerialFieldCount) return;
         if (!float.TryParse(fields[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float delta) ||
             !float.TryParse(fields[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float speed) ||
             !int.TryParse(fields[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int direction) ||
@@ -92,15 +153,32 @@ public sealed class SerialGameInput : IGameInput, IDisposable
             latest.RotationSpeedDegreesPerSecond = Mathf.Max(latest.RotationSpeedDegreesPerSecond, speed);
             latest.RotationDirection = Mathf.Clamp(direction, -1, 1);
         }
-        latest.Tilt = new Vector2(tiltX, tiltY);
+        // 実機の傾きは角度（度）で届き、平らな姿勢でも取り付け向きの分だけずれている。
+        // ゲーム側は -1〜1 のスティックとして読むため、最初の姿勢を基準に引き、
+        // 基準からの傾きを倒し具合へ割り直してから渡す。
+        Vector2 rawTilt = new Vector2(tiltX, tiltY);
+        if (!hasNeutralTilt)
+        {
+            neutralTilt = rawTilt;
+            hasNeutralTilt = true;
+        }
+        Vector2 stickTilt = (rawTilt - neutralTilt) / GameTuning.SerialTiltFullDeflectionDegrees;
+        if (stickTilt.magnitude > 1f) stickTilt = stickTilt.normalized;
+        latest.Tilt = stickTilt;
+    }
+
+    // コントローラー側への合図を 1 行送る。受け側がまだ繋がっていない時は送らない。
+    public void SendLine(string line)
+    {
+        if (disposed || port == null || !port.IsOpen || string.IsNullOrEmpty(line)) return;
+        try { port.Write(line + "\n"); }
+        catch (Exception) { ClosePort(); }
     }
 
     public void Dispose()
     {
         if (disposed) return;
         disposed = true;
-        if (port == null) return;
-        if (port.IsOpen) port.Close();
-        port.Dispose();
+        ClosePort();
     }
 }

@@ -115,6 +115,7 @@ public static class KairoStageBuilder
         }
         Transform root = stage.transform;
         var log = new System.Text.StringBuilder();
+        RemoveDecorations(root, log);
         BuildWalls(root, log);
         RemovePractice(root, log);
         AlignSlider(root, log);
@@ -184,6 +185,66 @@ public static class KairoStageBuilder
             Object.DestroyImmediate(target.gameObject);
             log.AppendLine($"練習ネジ: {name} を取り除きました");
         }
+    }
+
+    // 装飾を落とす。確定したデザインは「一本道のネジ部屋と通路にドック3か所」で、
+    // 細かいパーツが乱雑に散らばるのは意図に反する (本人の言葉)。装飾はコードから
+    // 参照されていないので、外しても遊びの流れは変わらない。壁とドックの枠より先に
+    // 落とすこと。先に Builder の残りを実行すると、壁と装飾が重なって余計に散って見える。
+    // 対象 (2026-12-08 の照らし合わせで落とすと揃えた分):
+    //   練習ネジ一式、細かい部品の散布 (HeaderPin / SmallChip / ICChip のプレハブ実物)、
+    //   拾えない粒と加速帯まわりの残置 (Charge particle / Gold particle / Gold strip /
+    //   BoostStrip / Chevron)、天井梁と壁パネル (Ceiling beam / Wall panel / Wall trim)、
+    //   天蓋 (Canopy)、扉の dome と trim、ゴールの旗と輪とビーコン、
+    //   トランスとコイルと木箱の単品の小物。
+    // 残す分: 回路線、ドック、ネジ、扉、モジュールの隅の部品、囲い壁。
+    private static readonly string[] DecorNamePrefixes =
+    {
+        "Practice", "Charge particle", "Gold particle", "Gold strip", "BoostStrip",
+        "Chevron", "Ceiling beam", "Wall panel", "Wall trim", "Canopy",
+        "Goal flag", "Goal ring", "Goal beacon", "Transformer", "Coil", "Crate",
+        "Door dome", "Door trim"
+    };
+    private static readonly string[] DecorPrefabNames = { "HeaderPin", "SmallChip", "ICChip" };
+
+    private static void RemoveDecorations(Transform root, System.Text.StringBuilder log)
+    {
+        var targets = new System.Collections.Generic.List<Transform>();
+        foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+        {
+            if (child == root) continue;
+            bool match = false;
+            foreach (string prefix in DecorNamePrefixes)
+            {
+                if (child.name.StartsWith(prefix, System.StringComparison.OrdinalIgnoreCase)) { match = true; break; }
+            }
+            if (!match)
+            {
+                GameObject source = PrefabUtility.GetCorrespondingObjectFromSource(child.gameObject);
+                if (source != null)
+                {
+                    foreach (string prefabName in DecorPrefabNames)
+                    {
+                        if (source.name.StartsWith(prefabName, System.StringComparison.OrdinalIgnoreCase)) { match = true; break; }
+                    }
+                }
+            }
+            if (!match) continue;
+            // 親も対象になっている場合は、親ごと消えるので子は数えない。
+            bool parentMatched = false;
+            for (Transform p = child.parent; p != null && p != root; p = p.parent)
+            {
+                if (targets.Contains(p)) { parentMatched = true; break; }
+            }
+            if (!parentMatched) targets.Add(child);
+        }
+        foreach (Transform target in targets)
+        {
+            string name = target.name;
+            Object.DestroyImmediate(target.gameObject);
+            log.AppendLine($"装飾: {name} を取り除きました");
+        }
+        log.AppendLine($"装飾: {targets.Count} 個を取り除きました");
     }
 
     // スライダーの実物を、コード側の往復の中心 (SliderCenter) の線に揃える。

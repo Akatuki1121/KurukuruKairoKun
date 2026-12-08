@@ -39,10 +39,10 @@ public sealed partial class KairoGame : MonoBehaviour
     private Transform sliderBlock;
     private Vector3 carryVelocity;
     private float carrySpeedRatio;
+    private float jumpOffset;
+    private float jumpVelocity;
     private AudioSource audioSource;
     private AudioClip spinTone;
-    private AudioClip stepTone;
-    private AudioClip successTone;
     private Phase phase = Phase.Title;
     private int nodeIndex;
     private int spinStepIndex;
@@ -70,7 +70,7 @@ public sealed partial class KairoGame : MonoBehaviour
         }
         SetupAudio();
         if (Camera.main != null) cameraTransform = Camera.main.transform;
-        SetInstruction("傾けるか、振るか、キー入力でスタート");
+        SetInstruction("傾ける・振る・回す・キー入力でスタート");
         UpdateBallChargeVisual();
     }
 
@@ -196,8 +196,15 @@ public sealed partial class KairoGame : MonoBehaviour
         float deltaTime = Time.deltaTime;
         if (phase == Phase.Title)
         {
+            // 最初のひと押しは何でもよい: 傾け・振り・回転 (ボール / A・D / ホイール) に加え、
+            // どのキーでも、マウスのクリックでも始まる。押す物ごとに始められない物があると、
+            // 入力が届いていても「始まらない」ように見えてしまうため。
             bool anyInput = Mathf.Abs(input.Tilt.x) >= GameTuning.TiltDeadZone ||
-                            Mathf.Abs(input.Tilt.y) >= GameTuning.TiltDeadZone || input.Shaken;
+                            Mathf.Abs(input.Tilt.y) >= GameTuning.TiltDeadZone || input.Shaken ||
+                            Mathf.Abs(input.RotationDeltaDegrees) > GameTuning.InputDeadZone ||
+                            (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame) ||
+                            (Mouse.current != null && (Mouse.current.leftButton.wasPressedThisFrame ||
+                                                        Mouse.current.rightButton.wasPressedThisFrame));
             if (anyInput)
             {
                 phase = Phase.Carrying;

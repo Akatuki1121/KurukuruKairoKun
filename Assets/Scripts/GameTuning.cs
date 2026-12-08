@@ -92,6 +92,7 @@ public static class GameTuning
     public const float DebugMouseShakePixelsPerSecond = 900f;
     public const float SerialTiltChangeNormalization = 3.0f;
     public const float SerialShakeFlagIntensity = 0.9f;
+    public const float SerialTiltFullDeflectionDegrees = 30.0f;
 
     // 帯電 (貯金) の溜まり方: 抱えている間の基本の速さと、拍に合った揺れの打点ごとの増え方。
     // 打点の間隔が BeatIntervalSeconds の前後 BeatWindowSeconds に収まると、拍に合ったものとして数える。
@@ -140,10 +141,6 @@ public static class GameTuning
     // 生成トーン: 回転中の音・要素完了の手応え・ネジ完了の成功音。
     public const float SpinToneFrequency = 220f;
     public const float SpinToneDuration = 0.11f;
-    public const float StepToneFrequency = 440f;
-    public const float StepToneDuration = 0.08f;
-    public const float SuccessToneFrequency = 660f;
-    public const float SuccessToneDuration = 0.28f;
     // 生成トーンの音量。
     public const float ToneAmplitude = 0.35f;
     // カメラの追従: 原ゼミちゃんの位置に対する画面の寄せ方と、動ける範囲。

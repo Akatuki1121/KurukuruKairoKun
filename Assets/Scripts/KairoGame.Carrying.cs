@@ -74,9 +74,19 @@ public sealed partial class KairoGame
         }
         ResolveObstacles(ref position);
 
+        // 振りで跳ぶ (2026-11-12 の決定: 移動は傾け、ジャンプは振る、ボタンは使わない)。
+        // 地面にいる時だけ跳び始め、跳んでいる間は重力で落ちて地面へ戻る。
+        if (input.Shaken && jumpOffset <= 0f) jumpVelocity = GameTuning.JumpVelocity;
+        if (jumpOffset > 0f || jumpVelocity > 0f)
+        {
+            jumpVelocity -= GameTuning.Gravity * deltaTime;
+            jumpOffset = Mathf.Max(0f, jumpOffset + jumpVelocity * deltaTime);
+            if (jumpOffset <= 0f) jumpVelocity = 0f;
+        }
+
         float groundY = GroundHeightAt(position.x, position.z);
         position.y = Mathf.Lerp(position.y, groundY,
-            1f - Mathf.Exp(-GameTuning.CarryGroundFollowRate * deltaTime));
+            1f - Mathf.Exp(-GameTuning.CarryGroundFollowRate * deltaTime)) + jumpOffset;
         hara.position = position;
         Quaternion leanTarget = Quaternion.Euler(
             carryVelocity.z / GameTuning.CarryMaximumSpeed * GameTuning.CarryLeanDegrees,

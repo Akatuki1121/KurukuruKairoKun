@@ -126,7 +126,7 @@ public sealed partial class KairoGame
     // 今の要素が完了した。次の要素へ進み、最後の要素ならネジの完了へつなぐ。
     private void CompleteSpinStep()
     {
-        PlayStep();
+        NotifyController("P");
         spinStepIndex++;
         spinStepDegrees = 0f;
         spinStopTimer = 0f;
@@ -137,7 +137,7 @@ public sealed partial class KairoGame
 
     private void CompleteNode()
     {
-        PlaySuccess();
+        NotifyController("C");
         flashUntil = Time.time + GameTuning.BallFlashDuration;
         nodeCompleted[nodeIndex] = true;
         sleepEnabled = true;
@@ -168,6 +168,7 @@ public sealed partial class KairoGame
     private void FinishGame()
     {
         if (phase == Phase.Finished) return;
+        NotifyController("F");
         phase = Phase.Finished;
         if (haraAnimator != null) haraAnimator.SetTrigger("Celebrate");
         // 開いたドア全部を明るく光らせる (ドアの素材は共通)。
@@ -182,7 +183,7 @@ public sealed partial class KairoGame
 
     private void SetCarryingInstruction()
     {
-        SetInstruction("傾けてそっと運ぶ  •  矢印キー / 傾け  •  A / D・マウスでネジ回転");
+        SetInstruction("傾けてそっと運ぶ  •  振るとジャンプ  •  矢印キー / 傾け  •  A / D・マウスでネジ回転");
     }
 
     // 次に回す向きと残り回数、組み合わせ全体のうち何番目の要素かを、常に見える形にする。
