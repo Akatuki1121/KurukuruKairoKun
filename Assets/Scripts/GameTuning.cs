@@ -167,7 +167,8 @@ public static class GameTuning
     {
         new[] { new SpinStep(1, 360f), new SpinStep(-1, 180f), new SpinStep(1, 180f) },
         new[] { new SpinStep(1, 360f), new SpinStep(-1, 360f), new SpinStep(1, 180f), new SpinStep(-1, 180f) },
-        new[] { new SpinStep(-1, 360f), new SpinStep(1, 180f), new SpinStep(-1, 180f) }
+        // 3 台目は逆ネジにせず、組み合わせの長さで段階を付ける (2026-12-09 に本人が逆ネジを外すと決めた)
+        new[] { new SpinStep(1, 360f), new SpinStep(-1, 360f), new SpinStep(1, 360f), new SpinStep(-1, 180f), new SpinStep(1, 180f) }
     };
     // ネジの必要回転量の合計。組み合わせの合計から出す (二重管理しない)。
     public static float NodeTotalDegrees(int nodeIndex)
