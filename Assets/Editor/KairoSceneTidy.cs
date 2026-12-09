@@ -26,12 +26,25 @@ public static class KairoSceneTidy
         Transform root = stage.transform;
 
         RescaleToOld(root, "原ゼミちゃん", OldHaraPath);
-        RescaleToOld(root, "かいろくん", OldBallPath);
+        RescaleToHeight(root, "かいろくん", GameTuning.BallRadius * 2f);
         Regroup(root);
 
         EditorSceneManager.MarkSceneDirty(stage.scene);
         EditorSceneManager.SaveScene(stage.scene);
         Debug.Log("シーン整え: 完了しました");
+    }
+
+    // シーン内の対象の縦の実寸を、指定の高さへ合わせる。
+    private static void RescaleToHeight(Transform root, string targetName, float targetHeight)
+    {
+        Transform target = FindChild(root, targetName);
+        if (target == null)
+        {
+            Debug.LogError("シーン整え: " + targetName + " が見つかりません");
+            return;
+        }
+        float currentHeight = WorldHeight(target);
+        ApplyHeight(target, targetName, currentHeight, targetHeight);
     }
 
     // シーン内の対象の縦の実寸を、旧モデルの実寸へ合わせる。
@@ -45,6 +58,11 @@ public static class KairoSceneTidy
         }
         float currentHeight = WorldHeight(target);
         float oldHeight = AssetHeight(oldAssetPath);
+        ApplyHeight(target, targetName, currentHeight, oldHeight);
+    }
+
+    private static void ApplyHeight(Transform target, string targetName, float currentHeight, float oldHeight)
+    {
         if (currentHeight <= 0f || oldHeight <= 0f)
         {
             Debug.LogError($"シーン整え: {targetName} の実寸が測れません (今 {currentHeight}, 旧 {oldHeight})");
@@ -94,11 +112,14 @@ public static class KairoSceneTidy
                       n == "Module button" || n == "Module button top" || n == "Module LED" ||
                       n == "Mount ring" || n == "Mount hole"),
         ("Walls", n => n.StartsWith("Room wall") || n.StartsWith("Enclosure wall") ||
-                      n.StartsWith("Beam light")),
+                      n.StartsWith("Beam light") || n.StartsWith("RoomWallX") || n.StartsWith("RoomKit")),
         ("Gameplay", n => n.StartsWith("Ball dock") || n.StartsWith("Spin screw") ||
-                      n.StartsWith("Door ") || n == "Slider block" || n == "Current marker"),
+                      n.StartsWith("Door ") || n == "Slider block" || n == "Current marker" ||
+                      n.StartsWith("Dock rim") || n.StartsWith("Dock socket") ||
+                      n.StartsWith("Podium step") || n.StartsWith("Slider ") || n == "Goal pole"),
         ("Circuit", n => n.StartsWith("Circuit ") || n == "Wire plate" || n == "Wire edge" ||
-                      n == "Resistor zigzag"),
+                      n == "Resistor zigzag" || n.StartsWith("Capacitor") || n == "Resistor" ||
+                      n == "TallCaps" || n == "Junction"),
         ("Characters", n => n == "原ゼミちゃん" || n == "かいろくん"),
     };
 
