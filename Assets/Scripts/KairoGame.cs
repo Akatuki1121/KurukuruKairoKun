@@ -45,6 +45,8 @@ public sealed partial class KairoGame : MonoBehaviour
     private AudioSource audioSource;
     private AudioClip spinTone;
     private Phase phase = Phase.Title;
+    private float runStartTime;
+    private float finishedAt;
     private int nodeIndex;
     private int spinStepIndex;
     private float spinStepDegrees;
@@ -71,7 +73,17 @@ public sealed partial class KairoGame : MonoBehaviour
         }
         SetupAudio();
         if (Camera.main != null) cameraTransform = Camera.main.transform;
-        SetInstruction("傾ける・振る・回す・キー入力でスタート");
+        if (titleObject != null)
+        {
+            SetInstruction("傾ける・振る・回す・キー入力でスタート");
+        }
+        else
+        {
+            // タイトルは TitleScene 側が担う。このシーンから直接始めた時は運搬から始める。
+            phase = Phase.Carrying;
+            runStartTime = Time.time;
+            SetCarryingInstruction();
+        }
         UpdateBallChargeVisual();
     }
 
@@ -96,14 +108,21 @@ public sealed partial class KairoGame : MonoBehaviour
             if (anyInput)
             {
                 phase = Phase.Carrying;
+                runStartTime = Time.time;
                 if (titleObject != null) titleObject.SetActive(false);
                 SetCarryingInstruction();
             }
         }
         else if (phase == Phase.Carrying) UpdateCarrying(input, deltaTime);
         else if (phase == Phase.Spinning) UpdateSpinning(input, deltaTime);
-        else if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
-            UnityEngine.SceneManagement.SceneManager.LoadScene(0);
+        else if (phase == Phase.Finished)
+        {
+            if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
+                UnityEngine.SceneManagement.SceneManager.LoadScene(
+                    UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+            else if (GameSession.AutoAdvanceToResult && Time.time - finishedAt > 1.6f && SceneExists("ResultScene"))
+                UnityEngine.SceneManagement.SceneManager.LoadScene("ResultScene");
+        }
 
         if (currentMarker != null)
         {

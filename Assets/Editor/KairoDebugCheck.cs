@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using UnityEditor;
 using UnityEditor.Animations;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 // 仕様に対する自動デバッグ。印ファイル (kairo-debug-request.txt) が置かれた状態で
@@ -93,9 +94,50 @@ public static class KairoDebugCheck
                     if (Expired)
                     {
                         CapturePlay();
+                        Go("FlowTitle", 25);
+                        UnityEngine.SceneManagement.SceneManager.LoadScene("TitleScene");
+                    }
+                    break;
+                case "FlowTitle":
+                    if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "TitleScene")
+                    {
+                        TitleController title = UnityEngine.Object.FindObjectOfType<TitleController>();
+                        if (title == null) { Add("FAIL フロー: TitleScene に TitleController が無い"); Go("Finish", 30); EditorApplication.ExitPlaymode(); }
+                        else { title.RequestStart(); Go("FlowGame", 25); }
+                    }
+                    else if (Expired) { Add("FAIL フロー: TitleScene へ移らなかった"); Go("Finish", 30); EditorApplication.ExitPlaymode(); }
+                    break;
+                case "FlowGame":
+                    if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "MainScene")
+                    {
+                        Add("PASS フロー: タイトルからゲームへ進んだ");
+                        GameSession.RecordClear(83f);
+                        UnityEngine.SceneManagement.SceneManager.LoadScene("ResultScene");
+                        Go("FlowResult", 25);
+                    }
+                    else if (Expired) { Add("FAIL フロー: タイトルからゲームへ進まなかった"); Go("Finish", 30); EditorApplication.ExitPlaymode(); }
+                    break;
+                case "FlowResult":
+                    if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "ResultScene")
+                    {
+                        string shown = "";
+                        foreach (var label in UnityEngine.Object.FindObjectsOfType<TMPro.TextMeshProUGUI>())
+                            if (label.name == "ResultTime") shown = label.text;
+                        Add(shown.Contains("1:23") ? "PASS フロー: リザルトにタイムが出た" : $"FAIL フロー: リザルトのタイム表示が '{shown}'");
+                        ResultController result = UnityEngine.Object.FindObjectOfType<ResultController>();
+                        if (result == null) { Add("FAIL フロー: ResultScene に ResultController が無い"); Go("Finish", 30); EditorApplication.ExitPlaymode(); }
+                        else { result.RequestTitle(); Go("FlowBack", 25); }
+                    }
+                    else if (Expired) { Add("FAIL フロー: ResultScene へ移らなかった"); Go("Finish", 30); EditorApplication.ExitPlaymode(); }
+                    break;
+                case "FlowBack":
+                    if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "TitleScene")
+                    {
+                        Add("PASS フロー: リザルトからタイトルへ戻った");
                         Go("Finish", 30);
                         EditorApplication.ExitPlaymode();
                     }
+                    else if (Expired) { Add("FAIL フロー: リザルトからタイトルへ戻らなかった"); Go("Finish", 30); EditorApplication.ExitPlaymode(); }
                     break;
                 case "Finish":
                     if (!EditorApplication.isPlaying) Finish();
@@ -133,6 +175,10 @@ public static class KairoDebugCheck
             return;
         }
         Add("PASS テストステージ: TestScene を組み立てた");
+        // タイトルとリザルトのシーン分けも用意し、最後にテストシーンを開き直す
+        KairoSceneFlowBuilder.Build();
+        Add("PASS シーンフロー: TitleScene と ResultScene を用意した");
+        EditorSceneManager.OpenScene("Assets/Scenes/TestScene.unity", OpenSceneMode.Single);
         // 整え (歩行クリップの割り当てなど、資産側の直し) を当ててから確かめる
         KairoSceneTidy.Tidy();
 
@@ -212,6 +258,7 @@ public static class KairoDebugCheck
         _hara = GetF<Transform>(_game, "hara");
         _ball = GetF<Transform>(_game, "kairo");
         _game.enabled = false; // 自分の Update を止め、こちらから直接呼ぶ
+        GameSession.AutoAdvanceToResult = false; // 駆動の途中でシーンが飛ばないように
 
         // 移動 4 方向
         SetF(_game, "charge", 0f);
