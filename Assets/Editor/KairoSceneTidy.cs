@@ -42,12 +42,29 @@ public static class KairoSceneTidy
 
         RescaleToOld(root, "原ゼミちゃん", OldHaraPath);
         RescaleToHeight(root, "かいろくん", GameTuning.BallRadius * 2f);
+        RemoveBeamLights(root);
         Regroup(root);
         FixWalkAnimation();
 
         EditorSceneManager.MarkSceneDirty(stage.scene);
         EditorSceneManager.SaveScene(stage.scene);
         Debug.Log("シーン整え: 完了しました");
+    }
+
+    // Beam light は天井の梁ではなく、ステージ全体を斜めに横切る青い帯として見え、
+    // 道も装飾も読みにくくしていたため外す (2026-12-09 の撮影で確認)。
+    private static void RemoveBeamLights(Transform root)
+    {
+        var targets = new List<Transform>();
+        foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+        {
+            if (child.name.StartsWith("Beam light")) targets.Add(child);
+        }
+        foreach (Transform target in targets)
+        {
+            Undo.DestroyObjectImmediate(target.gameObject);
+        }
+        if (targets.Count > 0) Debug.Log($"シーン整え: Beam light を {targets.Count} 件外しました");
     }
 
     // シーン内の対象の縦の実寸を、指定の高さへ合わせる。
@@ -183,6 +200,16 @@ public static class KairoSceneTidy
         Debug.Log($"シーン整え: 階層の移動 {moved} 件、Stage 直下に残った子 {leftovers.Count} 件: {string.Join(", ", leftovers)}");
     }
 
+    private static AnimationClip FindClip()
+    {
+        foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(NewHaraPath))
+        {
+            if (asset is AnimationClip clip && !clip.name.StartsWith("__preview__"))
+                return clip;
+        }
+        return null;
+    }
+
     private const string NewHaraPath = "Assets/model/HARAゼミちゃん/1105HARAzemityan_T.fbx";
     private const string ControllerPath = "Assets/Animation/HarazemiChan.controller";
 
@@ -197,46 +224,29 @@ public static class KairoSceneTidy
             Debug.LogError("シーン整え: 2026 モデルの取り込み設定が取れません");
             return;
         }
-        AnimationClip walkClip = null;
-        foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(NewHaraPath))
-        {
-            if (asset is AnimationClip clip && !clip.name.StartsWith("__preview__"))
-            {
-                walkClip = clip;
-                break;
-            }
-        }
+        // この FBX は取り込み設定の clipAnimations が空で、クリップ実物が生成されていない。
+        // テイク (Take 001、実測で約0.58秒) を名前で指定して、ループ付きで取り込み直す。
+        AnimationClip walkClip = FindClip();
         if (walkClip == null)
-        {
-            Debug.LogError("シーン整え: 2026 モデルのクリップが読み取れません");
-            return;
-        }
-        Debug.Log($"シーン整え: 2026 モデルのクリップ {walkClip.name} / 長さ {walkClip.length:0.000} 秒 / ループ {walkClip.isLooping}");
-
-        // ループ指定は取り込み設定側にしか無いため、読み取れたクリップの実物から
-        // 取り込み設定を作り直して loopTime を立てる (defaultClipAnimations は空で返る環境がある)。
-        if (!walkClip.isLooping)
         {
             var clipSetting = new ModelImporterClipAnimation
             {
-                name = walkClip.name,
-                takeName = walkClip.name,
+                name = "Take 001",
+                takeName = "Take 001",
                 firstFrame = 0f,
-                lastFrame = walkClip.length * walkClip.frameRate,
+                lastFrame = 19f,
                 loopTime = true,
                 keepOriginalPositionY = true,
             };
             importer.clipAnimations = new[] { clipSetting };
             importer.SaveAndReimport();
-            foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(NewHaraPath))
+            walkClip = FindClip();
+            if (walkClip == null)
             {
-                if (asset is AnimationClip clip && !clip.name.StartsWith("__preview__"))
-                {
-                    walkClip = clip;
-                    break;
-                }
+                Debug.LogError("シーン整え: テイク指定でもクリップが生成されませんでした");
+                return;
             }
-            Debug.Log($"シーン整え: クリップをループで取り込み直しました (ループ {walkClip.isLooping})");
+            Debug.Log($"シーン整え: クリップを生成しました {walkClip.name} / 長さ {walkClip.length:0.000} 秒 / ループ {walkClip.isLooping}");
         }
 
         var controller = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(ControllerPath);

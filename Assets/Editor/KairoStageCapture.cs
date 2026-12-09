@@ -35,7 +35,7 @@ public static class KairoStageCapture
         Debug.Log("ステージ撮影: 完了しました");
     }
 
-    private static void Shoot(Vector3 position, Quaternion rotation, float fov, string fileName)
+    internal static void Shoot(Vector3 position, Quaternion rotation, float fov, string fileName)
     {
         var go = new GameObject("CaptureCamera");
         Camera cam = go.AddComponent<Camera>();
