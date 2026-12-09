@@ -156,7 +156,12 @@ public sealed class SerialGameInput : IGameInput, IDisposable
         // 実機の傾きは角度（度）で届き、平らな姿勢でも取り付け向きの分だけずれている。
         // ゲーム側は -1〜1 のスティックとして読むため、最初の姿勢を基準に引き、
         // 基準からの傾きを倒し具合へ割り直してから渡す。
-        Vector2 rawTilt = new Vector2(tiltX, tiltY);
+        // 届く 2 つの角度は、コントローラー側で atan2 へ直した物 (2026-12-09 の直し):
+        // tiltX 欄 = 前後の傾き atan2(gy, gx)、tiltY 欄 = 左右の傾き atan2(gz, gx)。
+        // 以前の atan2(gx, sqrt(gy^2+gz^2)) は静止姿勢で 80 度付近に張り付き、
+        // 左右の片側がほとんど動かず、もう片側の符号も取れなかった。
+        // スティックの x は左右 (tiltY 欄)、y は前後 (tiltX 欄) へ割り当てる。
+        Vector2 rawTilt = new Vector2(tiltY, tiltX);
         if (!hasNeutralTilt)
         {
             neutralTilt = rawTilt;
