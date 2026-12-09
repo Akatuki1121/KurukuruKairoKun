@@ -182,16 +182,16 @@ public static class KairoDebugCheck
         // 整え (歩行クリップの割り当てなど、資産側の直し) を当ててから確かめる
         KairoSceneTidy.Tidy();
 
-        // 2026 クリップと Move 状態
+        // 歩行クリップ (Starter Assets から借りた Humanoid クリップ) と Move 状態
         AnimationClip clip = null;
         foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(
-            "Assets/model/HARAゼミちゃん/1105HARAzemityan_T.fbx"))
+            "Assets/Animation/Locomotion--Walk_N.anim.fbx"))
         {
             if (asset is AnimationClip c && !c.name.StartsWith("__preview__")) clip = c;
         }
         Add(clip != null
             ? $"PASS クリップ: {clip.name} / 長さ {clip.length:0.00} 秒 / ループ {clip.isLooping}"
-            : "FAIL クリップ: 2026 モデルにアニメーションクリップが無い");
+            : "FAIL クリップ: 歩行クリップ (Locomotion--Walk_N) が読めない");
         if (clip != null && !clip.isLooping) Add("FAIL クリップ: ループ指定が無い");
 
         var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(
@@ -205,7 +205,7 @@ public static class KairoDebugCheck
             {
                 if (state.state.name == "Move") moveOk = state.state.motion == clip;
             }
-            Add(moveOk ? "PASS コントローラー: Move 状態は 2026 クリップ" : "FAIL コントローラー: Move 状態のモーションが 2026 クリップと違う");
+            Add(moveOk ? "PASS コントローラー: Move 状態は歩行クリップ" : "FAIL コントローラー: Move 状態のモーションが歩行クリップと違う");
         }
 
         // シーン側の大きさと設定

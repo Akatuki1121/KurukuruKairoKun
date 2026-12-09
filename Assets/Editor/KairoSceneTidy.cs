@@ -215,9 +215,13 @@ public static class KairoSceneTidy
         Debug.Log($"シーン整え: 階層の移動 {moved} 件、Stage 直下に残った子 {leftovers.Count} 件: {string.Join(", ", leftovers)}");
     }
 
-    private static AnimationClip FindClip()
+    private const string WalkClipPath = "Assets/Animation/Locomotion--Walk_N.anim.fbx";
+    private const string IdleClipPath = "Assets/Animation/Stand--Idle.anim.fbx";
+    private const string ControllerPath = "Assets/Animation/HarazemiChan.controller";
+
+    private static AnimationClip FindClipAt(string path)
     {
-        foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(NewHaraPath))
+        foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
         {
             if (asset is AnimationClip clip && !clip.name.StartsWith("__preview__"))
                 return clip;
@@ -225,119 +229,21 @@ public static class KairoSceneTidy
         return null;
     }
 
-    private const string NewHaraPath = "Assets/model/HARAゼミちゃん/1105HARAzemityan_T.fbx";
-    private const string ControllerPath = "Assets/Animation/HarazemiChan.controller";
-
-    // 歩行クリップ割り当て待ちの印。1 段階目 (テイク指定と再取り込み) の後、
-    // 取り込みは非同期で終わるため、2 段階目 (Move 状態への割り当て) は
-    // この印を見張る側 (PollWalkFix) が、クリップの生成を確認してから行う。
-    private const string WalkFixPendingPath = "Assets/Editor/kairo-walkfix-pending.txt";
-    private static double walkFixNextPoll;
-
-    [InitializeOnLoadMethod]
-    private static void WatchWalkFix()
-    {
-        EditorApplication.update -= PollWalkFix;
-        EditorApplication.update += PollWalkFix;
-    }
-
-    private static void PollWalkFix()
-    {
-        if (EditorApplication.isPlayingOrWillChangePlaymode) return;
-        if (!System.IO.File.Exists(WalkFixPendingPath)) return;
-        if (EditorApplication.timeSinceStartup < walkFixNextPoll) return;
-        walkFixNextPoll = EditorApplication.timeSinceStartup + 0.5;
-
-        AnimationClip walkClip = FindClip();
-        if (walkClip != null)
-        {
-            System.IO.File.Delete(WalkFixPendingPath);
-            Debug.Log($"歩行クリップ: 生成を確認しました {walkClip.name} / 長さ {walkClip.length:0.000} 秒 / ループ {walkClip.isLooping}");
-            AssignWalkClip(walkClip);
-            return;
-        }
-        // 印を置いてから長く生成されない時は、診断を出して印を消す (見張りの無限継続を防ぐ)。
-        string stamp = System.IO.File.ReadAllText(WalkFixPendingPath).Trim();
-        if (long.TryParse(stamp, out long ticks) &&
-            (System.DateTime.UtcNow - new System.DateTime(ticks, System.DateTimeKind.Utc)).TotalSeconds > 180)
-        {
-            System.IO.File.Delete(WalkFixPendingPath);
-            Debug.LogError("歩行クリップ: 再取り込み後もクリップが生成されませんでした。診断を出します");
-            var importer = AssetImporter.GetAtPath(NewHaraPath) as ModelImporter;
-            if (importer != null) LogImporterDiagnostics(importer, "時間切れ");
-        }
-    }
-
-    // 取り込み設定と FBX の中身を、原因の切り分け用にログへ出す。
-    private static void LogImporterDiagnostics(ModelImporter importer, string context)
-    {
-        var defaults = importer.defaultClipAnimations;
-        Debug.Log($"歩行クリップ診断 ({context}): defaultClipAnimations {defaults.Length} 件");
-        foreach (var clip in defaults)
-            Debug.Log($"歩行クリップ診断: 既定クリップ {clip.name} / テイク {clip.takeName} / {clip.firstFrame}〜{clip.lastFrame} フレーム");
-        var settings = importer.clipAnimations;
-        Debug.Log($"歩行クリップ診断: clipAnimations {settings.Length} 件 / importAnimation {importer.importAnimation} / animationType {importer.animationType}");
-        foreach (var setting in settings)
-            Debug.Log($"歩行クリップ診断: 設定クリップ {setting.name} / テイク {setting.takeName} / {setting.firstFrame}〜{setting.lastFrame} フレーム / ループ {setting.loopTime}");
-        string errors = null;
-        var importerSo = new SerializedObject(importer);
-        var errorsProp = importerSo.FindProperty("animations.animationImportErrors")
-            ?? importerSo.FindProperty("m_Animations.animationImportErrors");
-        if (errorsProp != null) errors = errorsProp.stringValue;
-        Debug.Log("歩行クリップ診断: animationImportErrors = " + (string.IsNullOrEmpty(errors) ? "(なし)" : errors));
-        foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(NewHaraPath))
-            Debug.Log($"歩行クリップ診断: サブアセット {asset.GetType().Name} / {asset.name}");
-    }
-
-    // 歩行アニメーションの直し。025 のクリップは約396秒の静止画のような物で、
-    // どの状態でも足が動かなかった。2026 モデル自身のクリップ (約0.58秒) を
-    // ループにして、コントローラーの Move 状態へ割り当てる。Idle は静止のままでよい。
+    // 歩行アニメーションの直し。原ゼミちゃんの FBX 自身からはクリップが生まれない
+    // (025・1105 とも、Humanoid でも Generic でも取り込みの既定クリップが 0 件だった。
+    // 2026-12-09 の切り分けで確認)。レクチャー資料 (UnityTodo3) で動いていた形と同じく、
+    // Humanoid の歩行クリップを Starter Assets から借りて、原ゼミちゃんのアバターへ
+    // リターゲットして当てる。Move へ歩行、Idle・Spin・Goal へ待機を割り当てる。
+    // Jump 状態はトリガーを出すコードが無く入らないため触らない。
     private static void FixWalkAnimation()
     {
-        var importer = AssetImporter.GetAtPath(NewHaraPath) as ModelImporter;
-        if (importer == null)
+        AnimationClip walkClip = FindClipAt(WalkClipPath);
+        AnimationClip idleClip = FindClipAt(IdleClipPath);
+        if (walkClip == null || idleClip == null)
         {
-            Debug.LogError("シーン整え: 2026 モデルの取り込み設定が取れません");
+            Debug.LogError("シーン整え: 借りてくるクリップが見つかりません (歩行 " + (walkClip != null) + " / 待機 " + (idleClip != null) + ")");
             return;
         }
-        // この FBX は取り込み設定の clipAnimations が空で、クリップ実物が生成されていない。
-        // テイク (Take 001、実測で約0.58秒) を名前で指定して、ループ付きで取り込み直す。
-        AnimationClip walkClip = FindClip();
-        if (walkClip != null)
-        {
-            AssignWalkClip(walkClip);
-            return;
-        }
-
-        LogImporterDiagnostics(importer, "クリップ生成前");
-        // 既にテイク指定が入っていて割り当て待ちの間は、指定し直さない
-        // (SaveAndReimport を繰り返すと、取り込みがいつまでも終わらないため)。
-        bool alreadySet = false;
-        foreach (var setting in importer.clipAnimations)
-            if (setting.takeName == "Take 001") alreadySet = true;
-        if (alreadySet && System.IO.File.Exists(WalkFixPendingPath))
-        {
-            Debug.Log("歩行クリップ: テイク指定済みで、生成待ちです (2 段階目が見張っています)");
-            return;
-        }
-        var clipSetting = new ModelImporterClipAnimation
-        {
-            name = "Take 001",
-            takeName = "Take 001",
-            firstFrame = 0f,
-            lastFrame = 19f,
-            loopTime = true,
-            keepOriginalPositionY = true,
-        };
-        importer.clipAnimations = new[] { clipSetting };
-        importer.SaveAndReimport();
-        System.IO.File.WriteAllText(WalkFixPendingPath, System.DateTime.UtcNow.Ticks.ToString());
-        AssetDatabase.Refresh();
-        Debug.Log("歩行クリップ: テイクを指定して再取り込みを始めました。割り当ては生成の確認後 (2 段階目) に行います");
-    }
-
-    private static void AssignWalkClip(AnimationClip walkClip)
-    {
         var controller = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(ControllerPath);
         if (controller == null)
         {
@@ -349,9 +255,12 @@ public static class KairoSceneTidy
         {
             foreach (var childState in layer.stateMachine.states)
             {
-                if (childState.state.name == "Move" && childState.state.motion != walkClip)
+                AnimationClip want = null;
+                if (childState.state.name == "Move") want = walkClip;
+                else if (childState.state.name == "Idle" || childState.state.name == "Spin" || childState.state.name == "Goal") want = idleClip;
+                if (want != null && childState.state.motion != want)
                 {
-                    childState.state.motion = walkClip;
+                    childState.state.motion = want;
                     changed = true;
                 }
             }
@@ -360,11 +269,11 @@ public static class KairoSceneTidy
         {
             EditorUtility.SetDirty(controller);
             AssetDatabase.SaveAssets();
-            Debug.Log("シーン整え: Move 状態へ 2026 モデルのクリップ (" + walkClip.name + ") を割り当てました");
+            Debug.Log("シーン整え: Move へ歩行クリップ (" + walkClip.name + ")、Idle・Spin・Goal へ待機クリップ (" + idleClip.name + ") を割り当てました");
         }
         else
         {
-            Debug.Log("シーン整え: Move 状態は既に 2026 モデルのクリップです");
+            Debug.Log("シーン整え: アニメーションの割り当ては既に済んでいます");
         }
     }
 
