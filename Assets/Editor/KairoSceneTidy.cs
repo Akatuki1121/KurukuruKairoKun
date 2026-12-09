@@ -240,6 +240,7 @@ public static class KairoSceneTidy
             };
             importer.clipAnimations = new[] { clipSetting };
             importer.SaveAndReimport();
+            AssetDatabase.Refresh(); // 取り込みは非同期のため、その場で完了まで進める
             walkClip = FindClip();
             if (walkClip == null)
             {

@@ -125,7 +125,15 @@ public static class KairoDebugCheck
 
     private static void StaticChecks()
     {
-        // 先にシーン整え (大きさ・階層・Beam light・歩行割り当て) を当ててから確かめる
+        // 機能テストは最小ステージ (TestScene) で回す。本番ステージは複雑で、
+        // 失敗の原因が追いにくいため (2026-12-09 の本人の指摘)。
+        if (!KairoTestStageBuilder.Build())
+        {
+            Add("FAIL テストステージ: 組み立てに失敗");
+            return;
+        }
+        Add("PASS テストステージ: TestScene を組み立てた");
+        // 整え (歩行クリップの割り当てなど、資産側の直し) を当ててから確かめる
         KairoSceneTidy.Tidy();
 
         // 2026 クリップと Move 状態
@@ -243,8 +251,9 @@ public static class KairoDebugCheck
         for (int node = 0; node < 3; node++)
         {
             SetPhase("Carrying");
-            Vector3 target = (Vector3)Call(_game, "ArrivalTarget", node);
-            ResetAt(target);
+            SetF(_game, "nodeIndex", node);
+            Vector2 target2 = (Vector2)Call(_game, "ArrivalTarget");
+            ResetAt(new Vector3(target2.x, 0f, target2.y));
             Call(_game, "UpdateCarrying", new ControllerState(), 0.05f);
             if (PhaseName() != "Spinning")
             {
@@ -375,7 +384,7 @@ public static class KairoDebugCheck
 
     private static void ResetAt(Vector3 xz)
     {
-        float y = (float)Call(_game, "GroundHeightAt", xz);
+        float y = (float)Call(_game, "GroundHeightAt", xz.x, xz.z);
         _hara.position = new Vector3(xz.x, y + 0.02f, xz.z);
         SetF(_game, "carryVelocity", Vector3.zero);
         SetF(_game, "jumpOffset", 0f);
