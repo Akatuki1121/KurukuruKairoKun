@@ -14,6 +14,21 @@ public static class KairoSceneTidy
     private const string OldHaraPath = "Assets/harazemi_chan/harazemi_chan025_chara.fbx";
     private const string OldBallPath = "Assets/harazemi_chan/harazemi_chan025_kyuu.fbx";
 
+    // リロード式の受け口: Assets/Editor/kairo-tidy-request.txt が置かれた状態で
+    // Unity が読み込み直されると、整えを 1 回だけ自動で実行して印のファイルを消す。
+    // 整え自体が何度走っても安全な作りのため、途中で止まっても次回に続きから効く。
+    [InitializeOnLoadMethod]
+    private static void RunRequestedTidy()
+    {
+        const string triggerPath = "Assets/Editor/kairo-tidy-request.txt";
+        if (!System.IO.File.Exists(triggerPath)) return;
+        System.IO.File.Delete(triggerPath);
+        EditorApplication.delayCall += () =>
+        {
+            if (!EditorApplication.isPlaying) Tidy();
+        };
+    }
+
     [MenuItem("Kairo/大きさと階層を整える")]
     public static void Tidy()
     {
