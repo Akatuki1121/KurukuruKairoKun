@@ -96,8 +96,10 @@ public sealed partial class KairoGame
 
         shakeIntensity = CalculateShakeIntensity(carryVelocity.magnitude, position, input);
         float sleepRatio = sleepEnabled && !awake ? sleepDepth / GameTuning.SleepMaximum : 0f;
-        Vector3 carryTarget = hara.position + Vector3.right * GameTuning.BallCarryOffsetX +
-            Vector3.up * (GameTuning.BallCarryOffsetY + Mathf.Sin(Time.time * GameTuning.BallSleepBobFrequency) *
+        // 抱える位置は、体の正面 (原ゼミちゃんの向き) の胸の高さ。横に固定すると、
+        // ボールが大きい時に体の脇に浮いて見えるため、向きに追従させる。
+        Vector3 carryTarget = hara.position + hara.forward * GameTuning.BallCarryForward +
+            Vector3.up * (GameTuning.BallCarryHeight + Mathf.Sin(Time.time * GameTuning.BallSleepBobFrequency) *
                 GameTuning.BallSleepBobAmplitude * sleepRatio);
         ball.position = Vector3.Lerp(ball.position, carryTarget,
             1f - Mathf.Exp(-GameTuning.BallCarryFollowRate * deltaTime));

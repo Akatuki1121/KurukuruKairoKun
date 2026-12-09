@@ -41,8 +41,8 @@ public static class GameTuning
     // 落とし始める距離と、間際での速度の割合の下限。
     public const float CarryDockApproachRadius = 0.7f;
     public const float CarryDockApproachMinScale = 0.35f;
-    public const float BallCarryOffsetX = 0.65f;
-    public const float BallCarryOffsetY = 0.7f;
+    public const float BallCarryForward = 0.58f;
+    public const float BallCarryHeight = 1.0f;
     public const float BallCarryFollowRate = 14f;
     public const float BallSleepBobFrequency = 2.2f;
     public const float BallSleepBobAmplitude = 0.035f;
