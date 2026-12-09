@@ -161,7 +161,8 @@ public sealed class SerialGameInput : IGameInput, IDisposable
         // 以前の atan2(gx, sqrt(gy^2+gz^2)) は静止姿勢で 80 度付近に張り付き、
         // 左右の片側がほとんど動かず、もう片側の符号も取れなかった。
         // スティックの x は左右 (tiltY 欄)、y は前後 (tiltX 欄) へ割り当てる。
-        Vector2 rawTilt = new Vector2(tiltY, tiltX);
+        // 左右は実機で符号が逆だったため、x だけ符号を返す (2026-12-09 の実機確認)。
+        Vector2 rawTilt = new Vector2(-tiltY, tiltX);
         if (!hasNeutralTilt)
         {
             neutralTilt = rawTilt;

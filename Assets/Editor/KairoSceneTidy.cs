@@ -197,20 +197,6 @@ public static class KairoSceneTidy
             Debug.LogError("シーン整え: 2026 モデルの取り込み設定が取れません");
             return;
         }
-        ModelImporterClipAnimation[] defaults = importer.defaultClipAnimations;
-        if (defaults == null || defaults.Length == 0)
-        {
-            Debug.LogError("シーン整え: 2026 モデルにアニメーションが見つかりません");
-            return;
-        }
-        if (!defaults[0].loopTime)
-        {
-            defaults[0].loopTime = true;
-            importer.clipAnimations = defaults;
-            importer.SaveAndReimport();
-            Debug.Log("シーン整え: 2026 モデルのクリップをループにしました");
-        }
-
         AnimationClip walkClip = null;
         foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(NewHaraPath))
         {
@@ -224,6 +210,33 @@ public static class KairoSceneTidy
         {
             Debug.LogError("シーン整え: 2026 モデルのクリップが読み取れません");
             return;
+        }
+        Debug.Log($"シーン整え: 2026 モデルのクリップ {walkClip.name} / 長さ {walkClip.length:0.000} 秒 / ループ {walkClip.isLooping}");
+
+        // ループ指定は取り込み設定側にしか無いため、読み取れたクリップの実物から
+        // 取り込み設定を作り直して loopTime を立てる (defaultClipAnimations は空で返る環境がある)。
+        if (!walkClip.isLooping)
+        {
+            var clipSetting = new ModelImporterClipAnimation
+            {
+                name = walkClip.name,
+                takeName = walkClip.name,
+                firstFrame = 0f,
+                lastFrame = walkClip.length * walkClip.frameRate,
+                loopTime = true,
+                keepOriginalPositionY = true,
+            };
+            importer.clipAnimations = new[] { clipSetting };
+            importer.SaveAndReimport();
+            foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(NewHaraPath))
+            {
+                if (asset is AnimationClip clip && !clip.name.StartsWith("__preview__"))
+                {
+                    walkClip = clip;
+                    break;
+                }
+            }
+            Debug.Log($"シーン整え: クリップをループで取り込み直しました (ループ {walkClip.isLooping})");
         }
 
         var controller = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(ControllerPath);
