@@ -28,6 +28,7 @@ public static class KairoSceneTidy
         RescaleToOld(root, "原ゼミちゃん", OldHaraPath);
         RescaleToHeight(root, "かいろくん", GameTuning.BallRadius * 2f);
         Regroup(root);
+        FixWalkAnimation();
 
         EditorSceneManager.MarkSceneDirty(stage.scene);
         EditorSceneManager.SaveScene(stage.scene);
@@ -165,6 +166,79 @@ public static class KairoSceneTidy
             if (!placed) leftovers.Add(child.name);
         }
         Debug.Log($"シーン整え: 階層の移動 {moved} 件、Stage 直下に残った子 {leftovers.Count} 件: {string.Join(", ", leftovers)}");
+    }
+
+    private const string NewHaraPath = "Assets/model/HARAゼミちゃん/1105HARAzemityan_T.fbx";
+    private const string ControllerPath = "Assets/Animation/HarazemiChan.controller";
+
+    // 歩行アニメーションの直し。025 のクリップは約396秒の静止画のような物で、
+    // どの状態でも足が動かなかった。2026 モデル自身のクリップ (約0.58秒) を
+    // ループにして、コントローラーの Move 状態へ割り当てる。Idle は静止のままでよい。
+    private static void FixWalkAnimation()
+    {
+        var importer = AssetImporter.GetAtPath(NewHaraPath) as ModelImporter;
+        if (importer == null)
+        {
+            Debug.LogError("シーン整え: 2026 モデルの取り込み設定が取れません");
+            return;
+        }
+        ModelImporterClipAnimation[] defaults = importer.defaultClipAnimations;
+        if (defaults == null || defaults.Length == 0)
+        {
+            Debug.LogError("シーン整え: 2026 モデルにアニメーションが見つかりません");
+            return;
+        }
+        if (!defaults[0].loopTime)
+        {
+            defaults[0].loopTime = true;
+            importer.clipAnimations = defaults;
+            importer.SaveAndReimport();
+            Debug.Log("シーン整え: 2026 モデルのクリップをループにしました");
+        }
+
+        AnimationClip walkClip = null;
+        foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(NewHaraPath))
+        {
+            if (asset is AnimationClip clip && !clip.name.StartsWith("__preview__"))
+            {
+                walkClip = clip;
+                break;
+            }
+        }
+        if (walkClip == null)
+        {
+            Debug.LogError("シーン整え: 2026 モデルのクリップが読み取れません");
+            return;
+        }
+
+        var controller = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(ControllerPath);
+        if (controller == null)
+        {
+            Debug.LogError("シーン整え: コントローラーが見つかりません");
+            return;
+        }
+        bool changed = false;
+        foreach (var layer in controller.layers)
+        {
+            foreach (var childState in layer.stateMachine.states)
+            {
+                if (childState.state.name == "Move" && childState.state.motion != walkClip)
+                {
+                    childState.state.motion = walkClip;
+                    changed = true;
+                }
+            }
+        }
+        if (changed)
+        {
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssets();
+            Debug.Log("シーン整え: Move 状態へ 2026 モデルのクリップ (" + walkClip.name + ") を割り当てました");
+        }
+        else
+        {
+            Debug.Log("シーン整え: Move 状態は既に 2026 モデルのクリップです");
+        }
     }
 
     private static Transform DirectChild(Transform parent, string name)
