@@ -33,6 +33,7 @@ public sealed partial class KairoGame : MonoBehaviour
     private TextMeshProUGUI sleepText;
     private Image spinBar;
     private GameObject spinBarRoot;
+    private GameObject titleObject;
     private Transform cameraTransform;
     private Transform currentMarker;
     private Transform[] roughnessMarkers;
@@ -119,6 +120,8 @@ public sealed partial class KairoGame : MonoBehaviour
         if (sleepText == null)
             sleepText = GameObject.Find("SleepText")?.GetComponent<TextMeshProUGUI>();
         sliderBlock = FindChild(root, "Slider block");
+        // タイトルのテロップ (シーンの Title) は、始まったら消す。無くても進める。
+        titleObject = GameObject.Find("Title");
         roughnessMarkers = new Transform[GameTuning.RoughnessAreas.Length];
         for (int i = 0; i < roughnessMarkers.Length; i++)
             roughnessMarkers[i] = FindChild(root, "Roughness marker " + (i + 1));
@@ -208,6 +211,7 @@ public sealed partial class KairoGame : MonoBehaviour
             if (anyInput)
             {
                 phase = Phase.Carrying;
+                if (titleObject != null) titleObject.SetActive(false);
                 SetCarryingInstruction();
             }
         }
