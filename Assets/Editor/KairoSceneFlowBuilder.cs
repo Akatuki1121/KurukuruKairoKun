@@ -133,6 +133,10 @@ public static class KairoSceneFlowBuilder
         if (font != null) label.font = font;
         label.text = text;
         label.fontSize = size;
+        label.color = Color.white;
+        var shadow = go.AddComponent<Shadow>();
+        shadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
+        shadow.effectDistance = new Vector2(2f, -2f);
         label.alignment = TextAlignmentOptions.Center;
         var rt = label.rectTransform;
         rt.anchorMin = new Vector2(0.5f, 0.5f);

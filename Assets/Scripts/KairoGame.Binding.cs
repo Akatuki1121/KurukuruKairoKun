@@ -49,6 +49,7 @@ public sealed partial class KairoGame
         sleepText = FindChild(root, "SleepText")?.GetComponent<TextMeshProUGUI>();
         if (sleepText == null)
             sleepText = GameObject.Find("SleepText")?.GetComponent<TextMeshProUGUI>();
+        if (sleepText != null) ApplyReadableStyle(sleepText);
         sliderBlock = FindChild(root, "Slider block");
         // タイトルのテロップ (シーンの Title) は、始まったら消す。無くても進める。
         titleObject = GameObject.Find("Title");
@@ -106,6 +107,7 @@ public sealed partial class KairoGame
         if (hud == null) return false;
         foreach (TextMeshProUGUI label in hud.GetComponentsInChildren<TextMeshProUGUI>(true))
         {
+            ApplyReadableStyle(label);
             if (label.name == "Instruction") instruction = label;
             else if (label.name == "Progress") status = label;
         }
@@ -118,5 +120,17 @@ public sealed partial class KairoGame
         }
         SetSpinBarVisible(false);
         return instruction != null && status != null;
+    }
+
+    // ステージが基板色 (濃い地) になったため、文字は白で固定し、濃い影を付けて
+    // 明るい部品の上に乗っても読める形にする (白地に白文字で読めなかった分の直し)。
+    private static void ApplyReadableStyle(TextMeshProUGUI label)
+    {
+        label.color = Color.white;
+        Shadow shadow = label.GetComponent<Shadow>();
+        if (shadow == null) shadow = label.gameObject.AddComponent<Shadow>();
+        shadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
+        shadow.effectDistance = new Vector2(2f, -2f);
+        shadow.useGraphicAlpha = true;
     }
 }

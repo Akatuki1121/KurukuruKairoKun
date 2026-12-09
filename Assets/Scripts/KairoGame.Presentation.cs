@@ -4,6 +4,13 @@ using UnityEngine.UI;
 
 public sealed partial class KairoGame
 {
+    // 回路の誘導 (明滅) の状態: 今明滅させているレグと、その地の色の控え。
+    // 明滅を外す時は控えの色へ戻す。マーカーの地の大きさもここで控える。
+    private int pulseLegIndex = -1;
+    private readonly System.Collections.Generic.Dictionary<Renderer, Color> routeBaseColors =
+        new System.Collections.Generic.Dictionary<Renderer, Color>();
+    private Vector3 markerBaseScale;
+    private bool markerScaleCached;
 
     private void SetupAudio()
     {
@@ -40,10 +47,34 @@ public sealed partial class KairoGame
         haraAnimator.SetBool("IsSpinning", phase == Phase.Spinning);
     }
 
+    // かいろくんの回転の所有はここ。スピンの回転 (エンコーダーの入力分) と、
+    // 運搬の揺れの傾きを別々に持ち、最後に重ねて ball へ出す。
+    // 揺れ側が ball.rotation を絶対値で上書きすると、溜まった回転が消えてしまうため、
+    // 運搬側は ballWobbleRotation へだけ書き、回転そのものはここ以外では触らない。
+    private Quaternion ballSpinRotation = Quaternion.identity;
+    private Quaternion ballWobbleRotation = Quaternion.identity;
+    private bool ballSpinInitialized;
+
     private void UpdateBall(ControllerState input)
     {
-        if (ball != null && Mathf.Abs(input.RotationDeltaDegrees) > GameTuning.InputDeadZone)
-            ball.Rotate(Vector3.forward, input.RotationDeltaDegrees, Space.Self);
+        if (ball == null) return;
+        if (!ballSpinInitialized)
+        {
+            // 最初の 1 回は、シーンに置かれた向きを回転の起点として引き継ぐ。
+            ballSpinRotation = ball.rotation;
+            ballSpinInitialized = true;
+        }
+        // 回す＝回る: フェーズに関わらず常時、エンコーダーの回転量そのままを球へ足す。
+        // 球はテクスチャ付きのモデルのため、回れば模様が動いて見える前提が成り立つ
+        // (地の色を塗り替えない扱いは UpdateBallChargeVisual 側のコメントどおり)。
+        // 回転軸は球のローカルの前方向で、カメラから見て盤面の中で転がる向きに読める。
+        if (Mathf.Abs(input.RotationDeltaDegrees) > GameTuning.InputDeadZone)
+            ballSpinRotation *= Quaternion.AngleAxis(input.RotationDeltaDegrees, Vector3.forward);
+        // 揺れの傾きは、運搬中で眠りが有効な間だけ運搬側が持たせる。それ以外は素へ戻す。
+        if (phase != Phase.Carrying || !sleepEnabled)
+            ballWobbleRotation = Quaternion.Slerp(ballWobbleRotation, Quaternion.identity,
+                1f - Mathf.Exp(-GameTuning.BallShakeVisualResponse * Time.deltaTime));
+        ball.rotation = ballWobbleRotation * ballSpinRotation;
     }
 
     private void UpdateSound(ControllerState input)
@@ -126,11 +157,18 @@ public sealed partial class KairoGame
         }
         if (spinBar != null) spinBar.fillAmount = progress / GameTuning.NodeTotalDegrees(nodeIndex);
         SetSpinBarVisible(phase == Phase.Spinning);
+        UpdateRoutePulse();
         if (status == null) return;
         string chargeLabel = $"帯電 {charge:P0}";
         string sleepLabel = sleepEnabled ? (awake ? "起きている" : $"眠り {sleepDepth / GameTuning.SleepMaximum:P0}") : "起きている";
         if (phase == Phase.Carrying)
-            status.text = $"スピン地点 {nodeIndex + 1}/{GameTuning.SpinNodeCount}   {chargeLabel}   {sleepLabel}   揺れ {shakeIntensity:P0}";
+        {
+            // そっと運ぶ: 揺れの小ささが続いていることが、数字だけでなく言葉でも伝わる形にする。
+            string gentleLabel = shakeIntensity >= GameTuning.ChargeJoltThreshold ? "揺れている"
+                : shakeIntensity <= GameTuning.CarryGentleShakeThreshold ? "そっと運べている"
+                : "運んでいる";
+            status.text = $"スピン地点 {nodeIndex + 1}/{GameTuning.SpinNodeCount}   {chargeLabel}   {sleepLabel}   揺れ {shakeIntensity:P0}   {gentleLabel}";
+        }
         else if (phase == Phase.Spinning)
             status.text = $"スピン地点 {nodeIndex + 1}/{GameTuning.SpinNodeCount}   ネジ {progress / GameTuning.NodeTotalDegrees(nodeIndex):P0}   {chargeLabel}";
         else
@@ -144,6 +182,16 @@ public sealed partial class KairoGame
 
     private void SetRouteColor(int legIndex, Color color)
     {
+        // 完了色で塗るレグは明滅の対象から外す。以後の復元で地の色へ戻らないようにする。
+        if (legIndex == pulseLegIndex)
+        {
+            foreach (Transform part in circuitLegs[legIndex])
+            {
+                Renderer renderer = part.GetComponent<Renderer>();
+                if (renderer != null) routeBaseColors.Remove(renderer);
+            }
+            pulseLegIndex = -1;
+        }
         // URP Lit の色は _BaseColor 側にあるので、そちらを変える
         // (material.color は _Color しか触らず、見た目が変わらなかった)。
         foreach (Transform part in circuitLegs[legIndex])
@@ -152,6 +200,78 @@ public sealed partial class KairoGame
             if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
             if (material.HasProperty("_Color")) material.SetColor("_Color", color);
         }
+    }
+
+    // 回路がつながっていく: 次に進む先 (未完了で現在のレグ) を明滅させて誘導する。
+    // 完了したレグの色 (RouteCompletedColor) には触らない。対象が移ったら、
+    // 前のレグは地の色へ戻してから新しいレグを明滅させる。
+    // 現在地マーカーも、大きさの明滅で一緒に誘導する (位置は KairoGame 側が毎フレーム置く)。
+    private void UpdateRoutePulse()
+    {
+        int targetLeg = -1;
+        if (circuitLegs != null && !goalOpen && phase != Phase.Finished &&
+            nodeIndex >= 0 && nodeIndex < circuitLegs.Length && !nodeCompleted[nodeIndex])
+            targetLeg = nodeIndex;
+
+        if (targetLeg != pulseLegIndex)
+        {
+            RestorePulseLeg();
+            pulseLegIndex = targetLeg;
+            if (pulseLegIndex >= 0)
+            {
+                foreach (Transform part in circuitLegs[pulseLegIndex])
+                {
+                    Renderer renderer = part.GetComponent<Renderer>();
+                    if (renderer == null) continue;
+                    Material material = renderer.material;
+                    if (material.HasProperty("_BaseColor"))
+                        routeBaseColors[renderer] = material.GetColor("_BaseColor");
+                    else if (material.HasProperty("_Color"))
+                        routeBaseColors[renderer] = material.GetColor("_Color");
+                }
+            }
+        }
+
+        if (pulseLegIndex >= 0)
+        {
+            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * GameTuning.RoutePulseSpeed);
+            float blend = pulse * GameTuning.RoutePulseStrength;
+            foreach (Transform part in circuitLegs[pulseLegIndex])
+            {
+                Renderer renderer = part.GetComponent<Renderer>();
+                if (renderer == null || !routeBaseColors.TryGetValue(renderer, out Color baseColor)) continue;
+                Material material = renderer.material;
+                Color color = Color.Lerp(baseColor, GameTuning.RoutePulseColor, blend);
+                if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
+                if (material.HasProperty("_Color")) material.SetColor("_Color", color);
+            }
+        }
+
+        if (currentMarker != null && currentMarker.gameObject.activeSelf)
+        {
+            if (!markerScaleCached)
+            {
+                markerBaseScale = currentMarker.localScale;
+                markerScaleCached = true;
+            }
+            float markerPulse = 0.5f + 0.5f * Mathf.Sin(Time.time * GameTuning.RoutePulseSpeed);
+            currentMarker.localScale = markerBaseScale * (1f + markerPulse * GameTuning.MarkerPulseScale);
+        }
+    }
+
+    // 明滅を外す: 控えておいた地の色へ戻す。
+    private void RestorePulseLeg()
+    {
+        if (pulseLegIndex < 0 || circuitLegs == null || pulseLegIndex >= circuitLegs.Length) return;
+        foreach (Transform part in circuitLegs[pulseLegIndex])
+        {
+            Renderer renderer = part.GetComponent<Renderer>();
+            if (renderer == null || !routeBaseColors.TryGetValue(renderer, out Color baseColor)) continue;
+            Material material = renderer.material;
+            if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", baseColor);
+            if (material.HasProperty("_Color")) material.SetColor("_Color", baseColor);
+        }
+        routeBaseColors.Clear();
     }
 
     private static AudioClip CreateTone(float frequency, float duration)

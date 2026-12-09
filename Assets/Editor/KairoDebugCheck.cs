@@ -235,6 +235,12 @@ public static class KairoDebugCheck
                 : $"FAIL シリアル設定: 使用 {useSerial} / ポート {port}");
         }
         else Add("FAIL シリアル設定: ControllerInput が見つからない");
+
+        // 組み合わせ: どの台も逆向きから始まらないこと (本人の「逆ネジやだな」)
+        bool reverseStart = false;
+        foreach (var combo in GameTuning.NodeCombinations)
+            if (combo.Length > 0 && combo[0].Direction < 0) reverseStart = true;
+        Add(!reverseStart ? "PASS 組み合わせ: 逆向き開始の要素は無い" : "FAIL 組み合わせ: 逆向きから始まる台がある");
     }
 
     private static float Height(Transform root)
@@ -256,7 +262,7 @@ public static class KairoDebugCheck
     {
         _game = UnityEngine.Object.FindObjectOfType<KairoGame>();
         _hara = GetF<Transform>(_game, "hara");
-        _ball = GetF<Transform>(_game, "kairo");
+        _ball = GetF<Transform>(_game, "ball");
         _game.enabled = false; // 自分の Update を止め、こちらから直接呼ぶ
         GameSession.AutoAdvanceToResult = false; // 駆動の途中でシーンが飛ばないように
 
@@ -294,6 +300,8 @@ public static class KairoDebugCheck
         float charge = GetF<float>(_game, "charge");
         Add(charge > 0.5f ? $"PASS チャージ: 30 秒運搬で {charge:0.00}" : $"FAIL チャージ: 溜まりが {charge:0.00} しかない");
 
+        CheckBallRotation();
+
         // ノード 3 台を順に完了させる
         for (int node = 0; node < 3; node++)
         {
@@ -308,7 +316,8 @@ public static class KairoDebugCheck
                 continue;
             }
             Add($"PASS 到達 {node + 1} 台目: スピン開始");
-            if (node == 0) CheckWrongDirection();
+            if (node == 0) CheckGuidanceNode();
+            else if (node == 1) CheckWrongDirection();
             DriveSpinToComplete(node);
             bool done = GetF<bool[]>(_game, "nodeCompleted")[node];
             Add(done ? $"PASS 完了 {node + 1} 台目: ノード完了" : $"FAIL 完了 {node + 1} 台目: 完了にならない");
@@ -334,7 +343,7 @@ public static class KairoDebugCheck
         for (int i = 0; i < 20; i++)
         {
             Call(_game, "UpdateCarrying", carryState, 0.05f);
-            Call(_game, "UpdateBall", carryState, 0.05f);
+            Call(_game, "UpdateBall", carryState);
         }
         Animator anim = GetF<Animator>(_game, "haraAnimator");
         if (anim != null)
@@ -352,6 +361,7 @@ public static class KairoDebugCheck
         int stepIndex = GetF<int>(_game, "spinStepIndex");
         object step = GetComboStep(GetF<int>(_game, "nodeIndex"), stepIndex);
         int direction = (int)step.GetType().GetField("Direction").GetValue(step);
+        float before = GetF<float>(_game, "progress");
         var wrong = new ControllerState
         {
             RotationDeltaDegrees = -direction * 120f,
@@ -359,20 +369,87 @@ public static class KairoDebugCheck
             RotationSpeedDegreesPerSecond = 180f,
         };
         for (int i = 0; i < 4; i++) Call(_game, "UpdateSpinning", wrong, 0.1f);
-        float progress = GetF<float>(_game, "spinStepProgress");
-        Add(progress <= 0.001f ? "PASS スピン: 逆向きでは進まない" : $"FAIL スピン: 逆向きでも進む ({progress:0.00})");
+        float progress = GetF<float>(_game, "progress");
+        Add(Mathf.Abs(progress - before) <= 0.001f ? "PASS スピン: 逆向きでは進まない" : $"FAIL スピン: 逆向きでも進む ({progress:0.00})");
+    }
+
+    // 指示式 (1 台目): 指示に合わない入力では進まず、合う入力では進むこと。
+    // 指示は最初の「速く」に固定して確かめる (切り替わりのタイマーは戻しておく)。
+    private static void CheckGuidanceNode()
+    {
+        SetF(_game, "guidanceIndex", 0);
+        SetF(_game, "guidanceTimer", 0f);
+        float before = GetF<float>(_game, "progress");
+        // 「速く」の指示に、ゆっくりした入力と逆向きの入力は合わない
+        var slow = new ControllerState
+        {
+            RotationDeltaDegrees = 6f, RotationDirection = 1, RotationSpeedDegreesPerSecond = 60f,
+        };
+        var reverse = new ControllerState
+        {
+            RotationDeltaDegrees = -36f, RotationDirection = -1, RotationSpeedDegreesPerSecond = 180f,
+        };
+        for (int i = 0; i < 4; i++) Call(_game, "UpdateSpinning", slow, 0.1f);
+        for (int i = 0; i < 4; i++) Call(_game, "UpdateSpinning", reverse, 0.1f);
+        float afterMismatch = GetF<float>(_game, "progress");
+        Add(Mathf.Abs(afterMismatch - before) <= 0.001f
+            ? "PASS 指示式: 合わない入力では進まない"
+            : $"FAIL 指示式: 合わない入力でも進む ({afterMismatch - before:0.00})");
+
+        SetF(_game, "guidanceIndex", 0);
+        SetF(_game, "guidanceTimer", 0f);
+        var fast = new ControllerState
+        {
+            RotationDeltaDegrees = 36f, RotationDirection = 1, RotationSpeedDegreesPerSecond = 360f,
+        };
+        for (int i = 0; i < 4; i++) Call(_game, "UpdateSpinning", fast, 0.1f);
+        float afterMatch = GetF<float>(_game, "progress");
+        Add(afterMatch > afterMismatch + 100f
+            ? $"PASS 指示式: 指示に合う入力で進む ({afterMatch - afterMismatch:0} 度分)"
+            : $"FAIL 指示式: 指示に合う入力でも進まない ({afterMatch - afterMismatch:0.00})");
+    }
+
+    // かいろくんの回転: 運搬中に回転入力を与えると、球の回転が入力分に概ね一致して変わること。
+    // 眠り有効 (揺れの傾きが重なる状態) で回して、傾きに回転が消されていないことも一緒に見る。
+    private static void CheckBallRotation()
+    {
+        SetPhase("Carrying");
+        SetF(_game, "sleepEnabled", true);
+        ResetAt(new Vector3(-13.5f, 0f, 7.6f));
+        Call(_game, "UpdateBall", new ControllerState()); // 回転の起点を引き継がせる
+        Quaternion start = _ball.rotation;
+        var spin = new ControllerState
+        {
+            RotationDeltaDegrees = 30f, RotationDirection = 1,
+            RotationSpeedDegreesPerSecond = 180f, ShakeIntensity = 0.5f,
+        };
+        for (int i = 0; i < 4; i++)
+        {
+            Call(_game, "UpdateCarrying", spin, 0.05f);
+            Call(_game, "UpdateBall", spin);
+        }
+        float angle = Quaternion.Angle(start, _ball.rotation);
+        Add(Mathf.Abs(angle - 120f) <= 20f
+            ? $"PASS 球の回転: 運搬中に 120 度の入力で {angle:0} 度回った"
+            : $"FAIL 球の回転: 120 度の入力で {angle:0} 度しか回らない");
+        SetF(_game, "sleepEnabled", false);
     }
 
     private static void DriveSpinToComplete(int node)
     {
-        for (int guard = 0; guard < 60 && PhaseName() == "Spinning"; guard++)
+        for (int guard = 0; guard < 240 && PhaseName() == "Spinning"; guard++)
         {
+            if (node == 0)
+            {
+                // 指示式: 今の指示に合う入力を出す
+                Call(_game, "UpdateSpinning", GuidanceInput(), 0.1f);
+                continue;
+            }
             int stepIndex = GetF<int>(_game, "spinStepIndex");
             object step = GetComboStep(node, stepIndex);
             int direction = (int)step.GetType().GetField("Direction").GetValue(step);
-            // 目標まで回す
-            for (int i = 0; i < 300 && GetF<float>(_game, "spinStepProgress") < 1f && PhaseName() == "Spinning"
-                 && GetF<int>(_game, "spinStepIndex") == stepIndex; i++)
+            float stepDegrees = (float)step.GetType().GetField("Degrees").GetValue(step);
+            if (GetF<float>(_game, "spinStepDegrees") < stepDegrees - GameTuning.SpinStepToleranceDegrees)
             {
                 var spin = new ControllerState
                 {
@@ -382,10 +459,38 @@ public static class KairoDebugCheck
                 };
                 Call(_game, "UpdateSpinning", spin, 0.1f);
             }
-            // 止めて確定
-            for (int i = 0; i < 8; i++) Call(_game, "UpdateSpinning", new ControllerState(), 0.1f);
+            else
+            {
+                // 目標まで来たら止めて確定させる
+                Call(_game, "UpdateSpinning", new ControllerState(), 0.1f);
+            }
         }
         if (PhaseName() == "Spinning") Add($"FAIL スピン {node + 1} 台目: 手順を回しても完了しない");
+    }
+
+    // 今の指示 (GameTuning.GuidancePattern の巡回) に合う駆動入力を作る。
+    private static ControllerState GuidanceInput()
+    {
+        int index = GetF<int>(_game, "guidanceIndex");
+        GuidanceKind kind = GameTuning.GuidancePattern[index % GameTuning.GuidancePattern.Length];
+        switch (kind)
+        {
+            case GuidanceKind.Fast:
+                return new ControllerState
+                {
+                    RotationDeltaDegrees = 36f, RotationDirection = 1, RotationSpeedDegreesPerSecond = 360f,
+                };
+            case GuidanceKind.Slow:
+                return new ControllerState
+                {
+                    RotationDeltaDegrees = 6f, RotationDirection = 1, RotationSpeedDegreesPerSecond = 60f,
+                };
+            default:
+                return new ControllerState
+                {
+                    RotationDeltaDegrees = -36f, RotationDirection = -1, RotationSpeedDegreesPerSecond = 180f,
+                };
+        }
     }
 
     private static object GetComboStep(int node, int step)

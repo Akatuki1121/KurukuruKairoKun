@@ -52,12 +52,14 @@ public static class KairoTestStageBuilder
         // 新しい空のシーンへ組み立てる
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var stage = new GameObject("Stage");
-        Material floorMat = GetMaterial("TestFloor", new Color(0.92f, 0.93f, 0.94f));
-        Material platformMat = GetMaterial("TestPlatform", new Color(0.75f, 0.82f, 0.88f));
-        Material blockerMat = GetMaterial("TestBlocker", new Color(0.85f, 0.45f, 0.4f));
-        Material doorMat = GetMaterial("TestDoor", new Color(0.8f, 0.25f, 0.2f));
-        Material circuitMat = GetMaterial("TestCircuit", new Color(0.25f, 0.3f, 0.35f));
-        Material dockMat = GetMaterial("TestDock", new Color(0.3f, 0.6f, 0.7f));
+        // 本番ステージと同じ基板色の地にする (白地に白文字で読めなかった分の直し)。
+        // 既存のマテリアル資産が明るい色で作られていたら、色だけ基板色へ寄せ直す。
+        Material floorMat = GetMaterial("TestFloor", new Color(0.09f, 0.10f, 0.11f));
+        Material platformMat = GetMaterial("TestPlatform", new Color(0.23f, 0.25f, 0.29f));
+        Material blockerMat = GetMaterial("TestBlocker", new Color(0.6f, 0.3f, 0.26f));
+        Material doorMat = GetMaterial("TestDoor", new Color(0.62f, 0.22f, 0.18f));
+        Material circuitMat = GetMaterial("TestCircuit", new Color(0.55f, 0.42f, 0.12f));
+        Material dockMat = GetMaterial("TestDock", new Color(0.2f, 0.45f, 0.5f));
 
         // 歩ける範囲と段と障害物は、判定の数値そのままの形で置く
         for (int i = 0; i < GameTuning.WalkAreaX.Length; i++)
@@ -159,7 +161,13 @@ public static class KairoTestStageBuilder
     {
         string path = "Assets/Materials/" + name + ".mat";
         var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
-        if (mat != null) return mat;
+        if (mat != null)
+        {
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", color);
+            mat.color = color;
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
         if (!AssetDatabase.IsValidFolder("Assets/Materials")) AssetDatabase.CreateFolder("Assets", "Materials");
         Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
         mat = new Material(shader);
@@ -260,6 +268,8 @@ public static class KairoTestStageBuilder
         camGo.tag = "MainCamera";
         Camera cam = camGo.AddComponent<Camera>();
         camGo.AddComponent<AudioListener>();
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = new Color(0.04f, 0.05f, 0.07f);
         cam.transform.position = pos;
         cam.transform.rotation = rot;
         cam.fieldOfView = fov;

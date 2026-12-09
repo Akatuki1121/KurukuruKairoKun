@@ -12,6 +12,9 @@ public readonly struct SpinStep
     }
 }
 
+// 指示式スピン (1 台目) の指示の種類。回している間に切り替わり、合っている間だけ進む。
+public enum GuidanceKind { Fast, Slow, Reverse }
+
 public static class GameTuning
 {
     public const int SpinNodeCount = 3;
@@ -93,6 +96,9 @@ public static class GameTuning
     public const float SerialTiltChangeNormalization = 3.0f;
     public const float SerialShakeFlagIntensity = 0.9f;
     public const float SerialTiltFullDeflectionDegrees = 30.0f;
+    // シリアル傾きの平滑化 (指数平滑の応答、毎秒)。手の小さい震えでキャラが震えないようにし、
+    // 倒す・戻すの動きには遅れが目立たない所に置く。中立の取り方は変えない。
+    public const float SerialTiltSmoothingResponse = 12f;
 
     // 帯電 (貯金) の溜まり方: 抱えている間の基本の速さと、拍に合った揺れの打点ごとの増え方。
     // 打点の間隔が BeatIntervalSeconds の前後 BeatWindowSeconds に収まると、拍に合ったものとして数える。
@@ -109,9 +115,11 @@ public static class GameTuning
     public const float ChargePerParticle = 0.12f;
     public const float ParticlePickupRadius = 0.34f;
 
-    public const float DebugRotationSpeed = 240f;
+    // キーボード回転: 通常は指示式の「速く」の境目 (240 度/秒) を余裕で超える 360、
+    // Shift 併用は「遅く」の境目 (120 度/秒) を下回る 60。ホイールは微調整用に 15 度/ノッチ。
+    public const float DebugRotationSpeed = 360f;
     public const float DebugSlowRotationSpeed = 60f;
-    public const float MouseWheelDegreesPerNotch = 6f;
+    public const float MouseWheelDegreesPerNotch = 15f;
     // 金庫式の要素の完了: 目標量から許容幅以内まで回した状態で、止まること。
     public const float SpinStepToleranceDegrees = 30f;
     // 止まることの判定: 回転速度がこのしきい値未満の状態が、この時間続いたこと。
@@ -121,6 +129,20 @@ public static class GameTuning
     // 回転数の表示 (度→回転) の換算。
     public const float DegreesPerRotation = 360f;
 
+    // 指示式スピン (1 台目): 指示が切り替わる間隔と、「速く」「遅く」の速さの境目 (度/秒)。
+    // 速くは境目以上、遅くは境目以下で、どちらも基本の向き (+1 右回り) が前提。
+    // 逆向きは速さを問わない。指示の並びは固定の巡回で、切り替わりが読める形にする。
+    public const float GuidanceSwitchSeconds = 4f;
+    public const float GuidanceFastMinSpeed = 240f;
+    public const float GuidanceSlowMaxSpeed = 120f;
+    public static readonly GuidanceKind[] GuidancePattern =
+    {
+        GuidanceKind.Fast, GuidanceKind.Slow, GuidanceKind.Reverse,
+        GuidanceKind.Fast, GuidanceKind.Reverse, GuidanceKind.Slow
+    };
+    // 指示式の必要回転量の合計 (金庫式の組み合わせとは別に持つ)。
+    public const float GuidanceTotalDegrees = 720f;
+
     public const float BallRadius = 0.42f;
     public const float BallBaseEmission = 0.08f;
     public const float BallChargeEmission = 1.8f;
@@ -129,8 +151,12 @@ public static class GameTuning
     // ドックの上で回る時の、かいろくんの浮き上がりと追従の速さ。
     public const float BallDockHeight = 0.48f;
     public const float BallDockFollowRate = 12f;
-    // ネジの見た目の回転: 入力の回転量に対する、見た目の回転の割合。
-    public const float ScrewVisualRotationFactor = 0.35f;
+    // そっと運べている判定: 合成した揺れの強さがこの値以下なら「そっと運べている」と出す。
+    // 歩行の速さ由来の揺れ (最大で ShakeSpeedCoefficient) の半分弱に置き、
+    // ゆっくり運んでいる間は届き、速く運ぶ・でこぼこ区間・衝突では外れる値にする。
+    public const float CarryGentleShakeThreshold = 0.35f;
+    // タイトルの球の回転: タイトル画面で「回すものだ」と伝わるための、ゆっくりした回転 (度/秒)。
+    public const float TitleBallRotationSpeed = 45f;
     // 回転音: 速さで変わるピッチと音量、音の出し直しの間隔。
     public const float SpinSoundBasePitch = 0.7f;
     public const float SpinSoundPitchRange = 1.1f;
@@ -151,34 +177,42 @@ public static class GameTuning
     public const float CameraZOffset = -10.6f;
     public const float CameraMinZ = -16.6f;
     public const float CameraMaxZ = -6.4f;
-    public const float CameraFollowResponse = 3f;
+    // 運搬の加速度 (10/秒) よりは緩やかに、追随の遅れが目立たない所まで上げた値。
+    public const float CameraFollowResponse = 4.5f;
     // カメラの先読み: 進んでいる先を少しだけ早く映して、追随の遅れを目立たなくする。
     public const float CameraLookAheadTime = 0.3f;
     // 回路とドアの色: つながった回路の色、ゴール時のドアの光。
     public static readonly Color RouteCompletedColor = new Color(0.1f, 0.75f, 1f);
+    // 次の回路の誘導: 未完了で次に進む先のレグを、この色へ向けて明滅させる。
+    // 明滅の速さ (ラジアン/秒) と、地の色から誘導色へ寄せる割合の最大値。
+    public static readonly Color RoutePulseColor = new Color(0.55f, 0.95f, 1f);
+    public const float RoutePulseSpeed = 3.2f;
+    public const float RoutePulseStrength = 0.6f;
+    // 現在地マーカーの明滅: 大きさの振れ幅の割合。
+    public const float MarkerPulseScale = 0.18f;
     public static readonly Color DoorGoalGlowColor = new Color(0.1f, 0.5f, 0.65f);
     public static readonly Color BallChargeColor = new Color(0.05f, 0.42f, 0.95f);
     public static readonly Color BallFullChargeColor = new Color(0.35f, 0.9f, 1f);
     // スピン (金庫式) の組み合わせ: 入力する向き (+1 右回り / -1 左回り) と目標回転量 (度) の並び。
-    // 合計量は現行の必要回転量 (金720・銅1080・鋼720) と一致させる。
-    // 金 (基本形): 右360 → 左180 → 右180。銅 (山場): 右360 → 左360 → 右180 → 左180。
-    // 鋼 (向きの変化): 左360 → 右180 → 左180。
+    // 金庫式は 2・3 台目が担う (1 台目は指示式)。どの台も逆向きから始まる組み合わせは使わない
+    // (2026-12-09 に本人が「逆ネジやだな」と明言)。
+    // 2 台目: 右360 → 左360 → 右180 → 左180。3 台目は組み合わせの長さで段階を付ける:
+    // 右360 → 左360 → 右360 → 左180 → 右180。
     public static readonly SpinStep[][] NodeCombinations =
     {
         new[] { new SpinStep(1, 360f), new SpinStep(-1, 180f), new SpinStep(1, 180f) },
         new[] { new SpinStep(1, 360f), new SpinStep(-1, 360f), new SpinStep(1, 180f), new SpinStep(-1, 180f) },
-        // 3 台目は逆ネジにせず、組み合わせの長さで段階を付ける (2026-12-09 に本人が逆ネジを外すと決めた)
         new[] { new SpinStep(1, 360f), new SpinStep(-1, 360f), new SpinStep(1, 360f), new SpinStep(-1, 180f), new SpinStep(1, 180f) }
     };
-    // ネジの必要回転量の合計。組み合わせの合計から出す (二重管理しない)。
+    // ネジの必要回転量の合計。1 台目は指示式の合計、それ以外は組み合わせの合計から出す (二重管理しない)。
     public static float NodeTotalDegrees(int nodeIndex)
     {
+        if (nodeIndex == 0) return GuidanceTotalDegrees;
         float total = 0f;
         foreach (SpinStep step in NodeCombinations[nodeIndex]) total += step.Degrees;
         return total;
     }
-    // ネジごとの挙動: 見た目の回転方向の反転 (逆ネジ)、上がる高さ
-    public static readonly int[] NodeDirectionSign = { 1, 1, -1 };
+    // ネジごとの挙動: 上がる高さ
     public static readonly float[] NodeMaxScrewRise = { 1.65f, 2.1f, 1.65f };
     public static readonly float[] ArrivalSide = { 1f, 1f, 1f };
     // 舞台は回路図の形: 部品 (ネジ部屋) を配線 (通路) でつなぐ。

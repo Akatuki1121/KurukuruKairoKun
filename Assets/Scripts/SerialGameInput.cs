@@ -23,6 +23,8 @@ public sealed class SerialGameInput : IGameInput, IDisposable
     private bool hasPreviousTilt;
     private Vector2 neutralTilt;
     private bool hasNeutralTilt;
+    private Vector2 smoothedStick;
+    private bool hasSmoothedStick;
     public bool IsAvailable => port != null && port.IsOpen && !disposed;
 
     public SerialGameInput(string portName)
@@ -170,7 +172,22 @@ public sealed class SerialGameInput : IGameInput, IDisposable
         }
         Vector2 stickTilt = (rawTilt - neutralTilt) / GameTuning.SerialTiltFullDeflectionDegrees;
         if (stickTilt.magnitude > 1f) stickTilt = stickTilt.normalized;
-        latest.Tilt = stickTilt;
+        // 指数平滑: パケットごとの小さい震えを均してから渡す。
+        // 最初の姿勢 (中立を取った直後) はスティック 0 のため、そこから滑らかに動き出す。
+        // 揺れの検出は平滑化前の previousTilt で行っており、こちらは傾きだけに効かせる。
+        if (!hasSmoothedStick)
+        {
+            smoothedStick = stickTilt;
+            hasSmoothedStick = true;
+        }
+        else
+        {
+            float blend = deltaTime > 0f
+                ? 1f - Mathf.Exp(-GameTuning.SerialTiltSmoothingResponse * deltaTime)
+                : 1f;
+            smoothedStick = Vector2.Lerp(smoothedStick, stickTilt, blend);
+        }
+        latest.Tilt = smoothedStick;
     }
 
     // コントローラー側への合図を 1 行送る。受け側がまだ繋がっていない時は送らない。

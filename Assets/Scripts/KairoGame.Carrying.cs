@@ -105,8 +105,11 @@ public sealed partial class KairoGame
             1f - Mathf.Exp(-GameTuning.BallCarryFollowRate * deltaTime));
         if (sleepEnabled)
         {
+            // 揺れは傾きとしてだけ持たせる。ball.rotation へ直接書くと、
+            // エンコーダーで溜まった球の回転 (UpdateBall 側の所有) が消えてしまうため、
+            // 傾きの受け口 (ballWobbleRotation) へ寄せ、重ね合わせは UpdateBall に任せる。
             float wobble = shakeIntensity * GameTuning.BallShakeVisualDegrees;
-            ball.rotation = Quaternion.Slerp(ball.rotation,
+            ballWobbleRotation = Quaternion.Slerp(ballWobbleRotation,
                 Quaternion.Euler(wobble, 0f, wobble), 1f - Mathf.Exp(-GameTuning.BallShakeVisualResponse * deltaTime));
         }
 

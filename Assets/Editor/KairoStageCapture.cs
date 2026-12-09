@@ -1,4 +1,5 @@
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 // ステージの見た目を画像で確かめるための撮影用スクリプト。
@@ -22,6 +23,14 @@ public static class KairoStageCapture
 
     public static void Capture()
     {
+        // 撮影も本番シーン (MainScene) 専用。開いているシーンが違う時は開き直す。
+        const string mainScenePath = "Assets/Scenes/MainScene.unity";
+        var activeScene = EditorSceneManager.GetActiveScene();
+        if (activeScene.path != mainScenePath)
+        {
+            if (activeScene.isDirty) EditorSceneManager.SaveScene(activeScene);
+            EditorSceneManager.OpenScene(mainScenePath, OpenSceneMode.Single);
+        }
         Camera main = Camera.main;
         if (main != null)
             Shoot(main.transform.position, main.transform.rotation, main.fieldOfView, "kairo-view-main.png");

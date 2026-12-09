@@ -2,6 +2,11 @@ using UnityEngine;
 
 public sealed partial class KairoGame
 {
+    // 指示式スピン (1 台目) の状態: 今の指示と、切り替わりまでの残り時間、
+    // 直近の入力が指示に合っていたかどうか (案内文に出す)。
+    private int guidanceIndex;
+    private float guidanceTimer;
+    private bool guidanceMatching;
 
     private void BeginSpinning()
     {
@@ -13,8 +18,12 @@ public sealed partial class KairoGame
         spinStepIndex = 0;
         spinStepDegrees = completion * charge * GameTuning.ChargeCarryConversion;
         spinStopTimer = 0f;
+        guidanceIndex = 0;
+        guidanceTimer = 0f;
+        guidanceMatching = false;
         // 先行分だけで最初の要素が完了の範囲に達する場合は、その要素は完了した状態で始める。
-        CompleteCarriedSteps();
+        // 指示式 (1 台目) は要素の区切りが無いため、この寄せは金庫式だけに当てる。
+        if (nodeIndex != 0) CompleteCarriedSteps();
         RefreshSpinProgress();
         ApplySpinProgressVisuals();
         if (spinStepIndex >= GameTuning.NodeCombinations[nodeIndex].Length)
@@ -77,28 +86,31 @@ public sealed partial class KairoGame
         Vector3 dockTarget = docks[nodeIndex].position + Vector3.up * GameTuning.BallDockHeight;
         ball.position = Vector3.Lerp(ball.position, dockTarget, 1f - Mathf.Exp(-GameTuning.BallDockFollowRate * deltaTime));
 
+        // 回す＝回る: ネジの見た目は、進捗の成否に関わらず、入力の回転量そのままで回す。
+        // 手で回した分だけネジも回ることが、この遊びの芯として常に見える形にする。
+        // 逆ネジ式の反転はしない (2026-12-09 に本人が逆ネジを外すと決めた)。
+        if (Mathf.Abs(input.RotationDeltaDegrees) > GameTuning.InputDeadZone)
+            screws[nodeIndex].Rotate(Vector3.up, input.RotationDeltaDegrees, Space.World);
+
+        // 1 台目は指示式、それ以外は金庫式。ネジごとに遊び方を変える。
+        if (nodeIndex == 0)
+        {
+            UpdateGuidanceSpinning(input, deltaTime);
+            return;
+        }
+
         SpinStep step = GameTuning.NodeCombinations[nodeIndex][spinStepIndex];
-        float completion = GameTuning.NodeTotalDegrees(nodeIndex);
 
         // 今の要素の向きに回した量だけを積算する。逆向きは積算しない。
         // 積算は目標量＋許容幅で止める。行き過ぎても、溜めた進みが失われることはない。
+        // ネジの見た目の回転は UpdateSpinning の頭で入力そのままに済ませてあるため、
+        // ここでは上がり方とドアだけを進み具合へ合わせる。
         if (input.RotationDirection == step.Direction)
         {
             spinStepDegrees = Mathf.Min(spinStepDegrees + Mathf.Abs(input.RotationDeltaDegrees),
                 step.Degrees + GameTuning.SpinStepToleranceDegrees);
             RefreshSpinProgress();
-            float ratio = progress / completion;
-            Transform screw = screws[nodeIndex];
-            Vector3 screwBase = screwBasePositions[nodeIndex];
-            screw.position = new Vector3(screwBase.x,
-                screwBase.y + ratio * GameTuning.NodeMaxScrewRise[nodeIndex], screwBase.z);
-            // 逆ネジの地点では、ネジの見た目の回転方向が入力と反対になる。
-            screw.Rotate(Vector3.up,
-                input.RotationDeltaDegrees * GameTuning.ScrewVisualRotationFactor * GameTuning.NodeDirectionSign[nodeIndex], Space.World);
-            // この地点のドアは、この地点の進み具合で上がる。開いたドアは開いたまま。
-            Transform door = doors[nodeIndex];
-            Vector3 doorBase = doorBasePositions[nodeIndex];
-            door.position = new Vector3(doorBase.x, doorBase.y + ratio * GameTuning.DoorOpenHeight, doorBase.z);
+            ApplySpinProgressVisuals();
         }
 
         // 目標量から許容幅以内まで回した状態で止まったら、その要素は完了。
@@ -122,6 +134,69 @@ public sealed partial class KairoGame
         UpdateSpinInstruction(input);
     }
 
+    // 指示式スピン (1 台目): 指示は一定時間ごとに切り替わり、合っている間だけ進捗が進む。
+    // 合っていない回転でも、ネジの見た目は入力そのままに回る (UpdateSpinning の頭)。
+    // 溜めた進みは、指示が切り替わっても失われない。
+    private void UpdateGuidanceSpinning(ControllerState input, float deltaTime)
+    {
+        guidanceTimer += deltaTime;
+        if (guidanceTimer >= GameTuning.GuidanceSwitchSeconds)
+        {
+            guidanceTimer = 0f;
+            guidanceIndex = (guidanceIndex + 1) % GameTuning.GuidancePattern.Length;
+        }
+
+        guidanceMatching = GuidanceMatches(input);
+        if (guidanceMatching)
+        {
+            float total = GameTuning.NodeTotalDegrees(nodeIndex);
+            spinStepDegrees = Mathf.Min(spinStepDegrees + Mathf.Abs(input.RotationDeltaDegrees), total);
+            RefreshSpinProgress();
+            ApplySpinProgressVisuals();
+            if (spinStepDegrees >= total)
+            {
+                CompleteNode();
+                return;
+            }
+        }
+
+        UpdateSpinInstruction(input);
+    }
+
+    // 今の指示に、直近の入力が合っているか。
+    // 速く・遅くは基本の向き (+1 右回り) と速さの両方、逆向きは向きだけで見る。
+    private bool GuidanceMatches(ControllerState input)
+    {
+        if (input.RotationDirection == 0) return false;
+        switch (CurrentGuidance)
+        {
+            case GuidanceKind.Fast:
+                return input.RotationDirection > 0 &&
+                    input.RotationSpeedDegreesPerSecond >= GameTuning.GuidanceFastMinSpeed;
+            case GuidanceKind.Slow:
+                return input.RotationDirection > 0 &&
+                    input.RotationSpeedDegreesPerSecond <= GameTuning.GuidanceSlowMaxSpeed;
+            case GuidanceKind.Reverse:
+                return input.RotationDirection < 0;
+            default:
+                return false;
+        }
+    }
+
+    private GuidanceKind CurrentGuidance =>
+        GameTuning.GuidancePattern[guidanceIndex % GameTuning.GuidancePattern.Length];
+
+    private static string GuidanceLabel(GuidanceKind guidance)
+    {
+        switch (guidance)
+        {
+            case GuidanceKind.Fast: return "速く回そう";
+            case GuidanceKind.Slow: return "ゆっくり回そう";
+            case GuidanceKind.Reverse: return "逆向きに回そう";
+            default: return "回そう";
+        }
+    }
+
     // 今の要素が完了した。次の要素へ進み、最後の要素ならネジの完了へつなぐ。
     private void CompleteSpinStep()
     {
@@ -138,6 +213,17 @@ public sealed partial class KairoGame
     // 逆向きに回した時の注意も、ここで出す。
     private void UpdateSpinInstruction(ControllerState input = default)
     {
+        if (nodeIndex == 0)
+        {
+            // 指示式: 今の指示と、合っているかどうかと、残りの回転数を見せる。
+            float remainingGuidance = Mathf.Max(0f,
+                GameTuning.NodeTotalDegrees(nodeIndex) - spinStepDegrees) / GameTuning.DegreesPerRotation;
+            string matchLabel = input.RotationDirection == 0 ? "待っている"
+                : guidanceMatching ? "合っている！" : "指示と違う";
+            SetInstruction($"{GuidanceLabel(CurrentGuidance)}  •  {matchLabel}  •  あと {remainingGuidance:0.0} 回転  •  A / D・マウスボタン  •  ホイールで微調整");
+            return;
+        }
+
         SpinStep step = GameTuning.NodeCombinations[nodeIndex][spinStepIndex];
         float remainingRotations = Mathf.Max(0f, step.Degrees - spinStepDegrees) / GameTuning.DegreesPerRotation;
         string prefix;
