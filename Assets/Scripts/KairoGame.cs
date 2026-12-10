@@ -45,7 +45,6 @@ public sealed partial class KairoGame : MonoBehaviour
     private AudioSource audioSource;
     private AudioClip spinTone;
     private Phase phase = Phase.Title;
-    private float runStartTime;
     private float finishedAt;
     private int nodeIndex;
     private int spinStepIndex;
@@ -81,7 +80,6 @@ public sealed partial class KairoGame : MonoBehaviour
         {
             // タイトルは TitleScene 側が担う。このシーンから直接始めた時は運搬から始める。
             phase = Phase.Carrying;
-            runStartTime = Time.time;
             SetCarryingInstruction();
         }
         UpdateBallChargeVisual();
@@ -108,7 +106,6 @@ public sealed partial class KairoGame : MonoBehaviour
             if (anyInput)
             {
                 phase = Phase.Carrying;
-                runStartTime = Time.time;
                 if (titleObject != null) titleObject.SetActive(false);
                 SetCarryingInstruction();
             }

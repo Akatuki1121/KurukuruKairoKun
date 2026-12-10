@@ -111,7 +111,6 @@ public static class KairoDebugCheck
                     if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "MainScene")
                     {
                         Add("PASS フロー: タイトルからゲームへ進んだ");
-                        GameSession.RecordClear(83f);
                         UnityEngine.SceneManagement.SceneManager.LoadScene("ResultScene");
                         Go("FlowResult", 25);
                     }
@@ -120,15 +119,11 @@ public static class KairoDebugCheck
                 case "FlowResult":
                     if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "ResultScene")
                     {
-                        string shown = "";
-                        foreach (var label in UnityEngine.Object.FindObjectsOfType<TMPro.TextMeshProUGUI>())
-                            if (label.name == "ResultTime") shown = label.text;
-                        // シーンが有効になった直後は ResultController の Start がまだで、
-                        // 既定文 (記録なし) のまま読めることがある。既定文の間は判定せず待つ。
-                        if (shown.Contains("--:--") && !Expired) break;
-                        Add(shown.Contains("1:23") ? "PASS フロー: リザルトにタイムが出た" : $"FAIL フロー: リザルトのタイム表示が '{shown}'");
+                        // タイム表示は無い (2026-12-10 の本人の指示)。リザルトが開いて、
+                        // 戻る操作を受け付ける状態かだけを確かめる。
                         ResultController result = UnityEngine.Object.FindObjectOfType<ResultController>();
-                        if (result == null) { Add("FAIL フロー: ResultScene に ResultController が無い"); Go("Finish", 30); EditorApplication.ExitPlaymode(); }
+                        Add(result != null ? "PASS フロー: リザルトが開いた" : "FAIL フロー: ResultScene に ResultController が無い");
+                        if (result == null) { Go("Finish", 30); EditorApplication.ExitPlaymode(); }
                         else { result.RequestTitle(); Go("FlowBack", 25); }
                     }
                     else if (Expired) { Add("FAIL フロー: ResultScene へ移らなかった"); Go("Finish", 30); EditorApplication.ExitPlaymode(); }

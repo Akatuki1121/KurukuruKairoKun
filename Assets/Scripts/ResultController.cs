@@ -1,10 +1,8 @@
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// リザルトシーン。クリアタイムを示し、ひと押しでタイトルへ戻る。
-// ゲームを経ずにこのシーンから再生した時は、記録なしの表示で確認できる。
+// リザルトシーン。クリアを示し、ひと押しでタイトルへ戻る。タイム表示はしない。
 public sealed class ResultController : MonoBehaviour
 {
     private ControllerInput controllerInput;
@@ -14,13 +12,6 @@ public sealed class ResultController : MonoBehaviour
     {
         controllerInput = GetComponent<ControllerInput>();
         shownAt = Time.time;
-        foreach (TextMeshProUGUI label in FindObjectsOfType<TextMeshProUGUI>())
-        {
-            if (label.name == "ResultTime")
-                label.text = GameSession.HasResult
-                    ? "タイム " + GameSession.FormatTime(GameSession.ClearSeconds)
-                    : "タイム --:-- （記録なし）";
-        }
     }
 
     private void Update()

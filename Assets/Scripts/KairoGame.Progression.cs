@@ -49,7 +49,6 @@ public sealed partial class KairoGame
         NotifyController("F");
         phase = Phase.Finished;
         finishedAt = Time.time;
-        GameSession.RecordClear(Mathf.Max(0f, Time.time - runStartTime));
         if (haraAnimator != null) haraAnimator.SetTrigger("Celebrate");
         // 開いたドア全部を明るく光らせる (ドアの素材は共通)。
         Renderer doorRenderer = doors[0].GetComponent<Renderer>();
