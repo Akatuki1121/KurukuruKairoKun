@@ -123,6 +123,9 @@ public static class KairoDebugCheck
                         string shown = "";
                         foreach (var label in UnityEngine.Object.FindObjectsOfType<TMPro.TextMeshProUGUI>())
                             if (label.name == "ResultTime") shown = label.text;
+                        // シーンが有効になった直後は ResultController の Start がまだで、
+                        // 既定文 (記録なし) のまま読めることがある。既定文の間は判定せず待つ。
+                        if (shown.Contains("--:--") && !Expired) break;
                         Add(shown.Contains("1:23") ? "PASS フロー: リザルトにタイムが出た" : $"FAIL フロー: リザルトのタイム表示が '{shown}'");
                         ResultController result = UnityEngine.Object.FindObjectOfType<ResultController>();
                         if (result == null) { Add("FAIL フロー: ResultScene に ResultController が無い"); Go("Finish", 30); EditorApplication.ExitPlaymode(); }
@@ -169,18 +172,20 @@ public static class KairoDebugCheck
     {
         // 機能テストは最小ステージ (TestScene) で回す。本番ステージは複雑で、
         // 失敗の原因が追いにくいため (2026-12-09 の本人の指摘)。
-        if (!KairoTestStageBuilder.Build())
+        // シーンは保存済みの物をそのまま使う。コードから組み立てるビルダー類は
+        // 2026-12-10 の本人の指示で削除済みで、ここでも呼ばない。
+        if (!System.IO.File.Exists("Assets/Scenes/TestScene.unity"))
         {
-            Add("FAIL テストステージ: 組み立てに失敗");
+            Add("FAIL テストステージ: 保存済みの TestScene が無い");
             return;
         }
-        Add("PASS テストステージ: TestScene を組み立てた");
-        // タイトルとリザルトのシーン分けも用意し、最後にテストシーンを開き直す
-        KairoSceneFlowBuilder.Build();
-        Add("PASS シーンフロー: TitleScene と ResultScene を用意した");
         EditorSceneManager.OpenScene("Assets/Scenes/TestScene.unity", OpenSceneMode.Single);
-        // 整え (歩行クリップの割り当てなど、資産側の直し) を当ててから確かめる
-        KairoSceneTidy.Tidy();
+        Add("PASS テストステージ: 保存済みの TestScene を開いた");
+        bool flowScenes = System.IO.File.Exists("Assets/Scenes/TitleScene.unity")
+            && System.IO.File.Exists("Assets/Scenes/ResultScene.unity");
+        Add(flowScenes
+            ? "PASS シーンフロー: TitleScene と ResultScene がある"
+            : "FAIL シーンフロー: TitleScene か ResultScene が無い");
 
         // 歩行クリップ (Starter Assets から借りた Humanoid クリップ) と Move 状態
         AnimationClip clip = null;
@@ -543,3 +548,9 @@ public static class KairoDebugCheck
         SetF(_game, "jumpVelocity", 0f);
     }
 }
+
+// 再読み込み用の更新印 2026-12-10
+
+// 再読み込み用の更新印 2026-12-10 その2
+
+// 再読み込み用の更新印 2026-12-10 その3
