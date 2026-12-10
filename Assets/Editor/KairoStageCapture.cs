@@ -69,3 +69,5 @@ public static class KairoStageCapture
         Object.DestroyImmediate(go);
     }
 }
+
+// 再読み込み用の更新印 2026-12-10 緑化撮影
