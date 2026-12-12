@@ -134,14 +134,14 @@ public sealed partial class KairoGame
         return instruction != null && status != null;
     }
 
-    // ステージが基板色 (濃い地) になったため、文字は白で固定し、濃い影を付けて
-    // 明るい部品の上に乗っても読める形にする (白地に白文字で読めなかった分の直し)。
+    // ステージが白背景・緑アクセントになったため、文字は深緑 #123524 で固定し、
+    // 白い影を付けて緑の配線の上に乗っても読める形にする (白地に白文字を繰り返さない)。
     private static void ApplyReadableStyle(TextMeshProUGUI label)
     {
-        label.color = Color.white;
+        label.color = new Color(0.0061f, 0.0356f, 0.0176f);
         Shadow shadow = label.GetComponent<Shadow>();
         if (shadow == null) shadow = label.gameObject.AddComponent<Shadow>();
-        shadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
+        shadow.effectColor = new Color(1f, 1f, 1f, 0.85f);
         shadow.effectDistance = new Vector2(2f, -2f);
         shadow.useGraphicAlpha = true;
     }

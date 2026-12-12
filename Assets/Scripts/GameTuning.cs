@@ -182,15 +182,15 @@ public static class GameTuning
     // カメラの先読み: 進んでいる先を少しだけ早く映して、追随の遅れを目立たなくする。
     public const float CameraLookAheadTime = 0.3f;
     // 回路とドアの色: つながった回路の色、ゴール時のドアの光。
-    public static readonly Color RouteCompletedColor = new Color(0.1f, 0.75f, 1f);
+    public static readonly Color RouteCompletedColor = new Color(0.0061f, 0.0356f, 0.0176f); // 深緑 #123524 (リニア値)
     // 次の回路の誘導: 未完了で次に進む先のレグを、この色へ向けて明滅させる。
     // 明滅の速さ (ラジアン/秒) と、地の色から誘導色へ寄せる割合の最大値。
-    public static readonly Color RoutePulseColor = new Color(0.55f, 0.95f, 1f);
+    public static readonly Color RoutePulseColor = new Color(0.2122f, 0.6867f, 0.402f); // 明るい緑 #7FD8A8 (リニア値)
     public const float RoutePulseSpeed = 3.2f;
     public const float RoutePulseStrength = 0.6f;
     // 現在地マーカーの明滅: 大きさの振れ幅の割合。
     public const float MarkerPulseScale = 0.18f;
-    public static readonly Color DoorGoalGlowColor = new Color(0.1f, 0.5f, 0.65f);
+    public static readonly Color DoorGoalGlowColor = new Color(0.0137f, 0.1946f, 0.0742f); // 緑 #1F7A4D (リニア値)
     public static readonly Color BallChargeColor = new Color(0.05f, 0.42f, 0.95f);
     public static readonly Color BallFullChargeColor = new Color(0.35f, 0.9f, 1f);
     // スピン (金庫式) の組み合わせ: 入力する向き (+1 右回り / -1 左回り) と目標回転量 (度) の並び。

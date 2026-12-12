@@ -15,16 +15,16 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 0
-  m_FogColor: {r: 0.85, g: 0.9, b: 0.9, a: 1}
+  m_FogColor: {r: 0.8632, g: 0.9216, b: 0.8796, a: 1}
   m_FogMode: 1
   m_FogDensity: 0.01
   m_LinearFogStart: 20
   m_LinearFogEnd: 65
-  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
-  m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
-  m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+  m_AmbientSkyColor: {r: 0.55, g: 0.65, b: 0.58, a: 1}
+  m_AmbientEquatorColor: {r: 0.45, g: 0.55, b: 0.48, a: 1}
+  m_AmbientGroundColor: {r: 0.35, g: 0.4, b: 0.36, a: 1}
   m_AmbientIntensity: 1
-  m_AmbientMode: 0
+  m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
   m_SkyboxMaterial: {fileID: 2100000, guid: 9b61aeb788af4b61a0b1069003bc2c27, type: 2}
   m_HaloStrength: 0.5
@@ -1795,8 +1795,8 @@ Material:
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - _Color: {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - _BaseColor: {r: 0.32, g: 0.4, b: 0.38, a: 1}
+    - _Color: {r: 0.31999996, g: 0.39999998, b: 0.37999994, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
@@ -1917,8 +1917,8 @@ Material:
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.8, g: 0.86, b: 0.82, a: 1}
-    - _Color: {r: 0.8, g: 0.86, b: 0.82, a: 1}
+    - _BaseColor: {r: 0.4851, g: 0.624, b: 0.5395, a: 1}
+    - _Color: {r: 0.4850999, g: 0.624, b: 0.5395, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
@@ -2039,8 +2039,8 @@ Material:
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.85, g: 0.87, b: 0.9, a: 1}
-    - _Color: {r: 0.85, g: 0.87, b: 0.9, a: 1}
+    - _BaseColor: {r: 0.7231, g: 0.8714, b: 0.7605, a: 1}
+    - _Color: {r: 0.7231, g: 0.8714, b: 0.7605, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
@@ -2283,9 +2283,9 @@ Material:
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 1, g: 0.55, b: 0.1, a: 1}
-    - _Color: {r: 1, g: 0.54999995, b: 0.09999997, a: 1}
-    - _EmissionColor: {r: 0.9, g: 0.4, b: 0.05, a: 1}
+    - _BaseColor: {r: 0.013, g: 0.147, b: 0.0595, a: 1}
+    - _Color: {r: 0.013, g: 0.14699996, b: 0.05949998, a: 1}
+    - _EmissionColor: {r: 0.02, g: 0.3, b: 0.12, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
@@ -11388,7 +11388,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.015, g: 0.035, b: 0.075, a: 1}
+  m_BackGroundColor: {r: 0.8632, g: 0.9216, b: 0.8796, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
