@@ -45,6 +45,18 @@ public sealed partial class KairoGame
             if (circuitLegs[i].Count == 0) { Debug.LogError($"束ね失敗: Circuit {i + 1} が見つかりません"); return false; }
         }
 
+        // ドック下の金の接点。回路の接続点として置かれた物で、完了で光る。
+        // 置かれていないシーン (TestScene) でも進めるよう、無ければ null のままにする。
+        dockContacts = new Transform[GameTuning.SpinNodeCount];
+        dockContactMaterials = new Material[GameTuning.SpinNodeCount];
+        for (int i = 0; i < dockContacts.Length; i++)
+        {
+            dockContacts[i] = FindChild(root, "Dock contact " + (i + 1));
+            // 接点ごとに _Connected / _Active を切り替えるため、素材は複製して持つ。
+            Renderer contactRenderer = dockContacts[i]?.GetComponent<Renderer>();
+            if (contactRenderer != null) dockContactMaterials[i] = contactRenderer.material;
+        }
+
         currentMarker = FindChild(root, "Current marker");
         sleepText = FindChild(root, "SleepText")?.GetComponent<TextMeshProUGUI>();
         if (sleepText == null)

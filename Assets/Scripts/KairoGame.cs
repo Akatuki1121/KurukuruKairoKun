@@ -22,6 +22,8 @@ public sealed partial class KairoGame : MonoBehaviour
     private Vector3[] doorBasePositions;
     private Transform[] docks;
     private System.Collections.Generic.List<Transform>[] circuitLegs;
+    private Transform[] dockContacts;
+    private Material[] dockContactMaterials;
     private readonly bool[] nodeCompleted = new bool[GameTuning.SpinNodeCount];
     private bool goalOpen;
     private Renderer ballRenderer;
@@ -70,6 +72,7 @@ public sealed partial class KairoGame : MonoBehaviour
             enabled = false;
             return;
         }
+        SetDockContactActive(0, true);
         SetupAudio();
         if (Camera.main != null) cameraTransform = Camera.main.transform;
         if (titleObject != null)

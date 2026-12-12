@@ -202,6 +202,26 @@ public sealed partial class KairoGame
         }
     }
 
+    // ドック下の接点 (Shader Graph 素材) の状態を切り替える。
+    // 現在のノードでは _Active で柔らかく明滅し、完了で _Connected の光の輪に変わる。
+    // 接点が置かれていないシーンでは何もしない。
+    private void SetDockContactActive(int nodeIndex, bool active)
+        => SetDockContactFloat(nodeIndex, "_Active", active ? 1f : 0f);
+
+    private void SetDockContactConnected(int nodeIndex)
+    {
+        SetDockContactFloat(nodeIndex, "_Active", 0f);
+        SetDockContactFloat(nodeIndex, "_Connected", 1f);
+    }
+
+    private void SetDockContactFloat(int nodeIndex, string propertyName, float value)
+    {
+        if (dockContactMaterials == null || nodeIndex < 0 || nodeIndex >= dockContactMaterials.Length) return;
+        Material material = dockContactMaterials[nodeIndex];
+        if (material != null && material.HasProperty(propertyName))
+            material.SetFloat(propertyName, value);
+    }
+
     // 回路がつながっていく: 次に進む先 (未完了で現在のレグ) を明滅させて誘導する。
     // 完了したレグの色 (RouteCompletedColor) には触らない。対象が移ったら、
     // 前のレグは地の色へ戻してから新しいレグを明滅させる。

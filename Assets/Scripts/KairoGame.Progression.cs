@@ -18,6 +18,7 @@ public sealed partial class KairoGame
         spinStepDegrees = 0f;
         spinStopTimer = 0f;
         SetRouteColor(nodeIndex, GameTuning.RouteCompletedColor);
+        SetDockContactConnected(nodeIndex);
         if (nodeIndex == GameTuning.SpinNodeCount - 1)
         {
             // 回路が全部つながった。あとはゴールの LED まで運ぶだけ。
@@ -28,6 +29,7 @@ public sealed partial class KairoGame
             return;
         }
         nodeIndex++;
+        SetDockContactActive(nodeIndex, true);
         phase = Phase.Carrying;
         progress = 0f;
         SetCarryingInstruction();
