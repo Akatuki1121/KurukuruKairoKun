@@ -71,3 +71,4 @@ public static class KairoStageCapture
 }
 
 // 再読み込み用の更新印 2026-12-10 緑化撮影
+// reload 2026-12-12 basecolor
