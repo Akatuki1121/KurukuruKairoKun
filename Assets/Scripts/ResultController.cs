@@ -38,7 +38,7 @@ public sealed class ResultController : MonoBehaviour
     // 文字が背景に沈まないよう、半透明の白い帯を文字の後ろへ置く (2026-12-13 本人指摘)。
     private static void ApplyReadablePanels()
     {
-        foreach (TextMeshProUGUI label in FindObjectsOfType<TextMeshProUGUI>())
+        foreach (TextMeshProUGUI label in FindObjectsByType<TextMeshProUGUI>())
         {
             label.color = new Color(0.0061f, 0.0356f, 0.0176f);
             Transform parent = label.transform.parent;

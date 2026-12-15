@@ -67,7 +67,7 @@ public static class KairoDebugCheck
                 case "EnterPlay":
                     if (EditorApplication.isPlaying)
                     {
-                        KairoGame game = UnityEngine.Object.FindObjectOfType<KairoGame>();
+                        KairoGame game = UnityEngine.Object.FindAnyObjectByType<KairoGame>();
                         if (game != null && GetF<Transform>(game, "hara") != null)
                         {
                             Add("PASS 再生: シーンの束ねができている");
@@ -101,7 +101,7 @@ public static class KairoDebugCheck
                 case "FlowTitle":
                     if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "TitleScene")
                     {
-                        TitleController title = UnityEngine.Object.FindObjectOfType<TitleController>();
+                        TitleController title = UnityEngine.Object.FindAnyObjectByType<TitleController>();
                         if (title == null) { Add("FAIL フロー: TitleScene に TitleController が無い"); Go("Finish", 30); EditorApplication.ExitPlaymode(); }
                         else { title.RequestStart(); Go("FlowGame", 25); }
                     }
@@ -121,7 +121,7 @@ public static class KairoDebugCheck
                     {
                         // タイム表示は無い (2026-12-10 の本人の指示)。リザルトが開いて、
                         // 戻る操作を受け付ける状態かだけを確かめる。
-                        ResultController result = UnityEngine.Object.FindObjectOfType<ResultController>();
+                        ResultController result = UnityEngine.Object.FindAnyObjectByType<ResultController>();
                         Add(result != null ? "PASS フロー: リザルトが開いた" : "FAIL フロー: ResultScene に ResultController が無い");
                         if (result == null) { Go("Finish", 30); EditorApplication.ExitPlaymode(); }
                         else { result.RequestTitle(); Go("FlowBack", 25); }
@@ -209,7 +209,7 @@ public static class KairoDebugCheck
         }
 
         // シーン側の大きさと設定
-        KairoGame game = UnityEngine.Object.FindObjectOfType<KairoGame>();
+        KairoGame game = UnityEngine.Object.FindAnyObjectByType<KairoGame>();
         GameObject haraGo = GameObject.Find("原ゼミちゃん");
         GameObject ballGo = GameObject.Find("かいろくん");
         if (haraGo != null) Add($"参考 大きさ: 原ゼミちゃん 高さ {Height(haraGo.transform):0.000} (目標 1.69)");
@@ -225,7 +225,7 @@ public static class KairoDebugCheck
             Add($"参考 階層: Stage 直下の子 {stage.transform.childCount} 件");
         }
 
-        ControllerInput input = UnityEngine.Object.FindObjectOfType<ControllerInput>();
+        ControllerInput input = UnityEngine.Object.FindAnyObjectByType<ControllerInput>();
         if (input != null)
         {
             bool useSerial = GetF<bool>(input, "useSerialInput");
@@ -260,7 +260,7 @@ public static class KairoDebugCheck
 
     private static void Drive()
     {
-        _game = UnityEngine.Object.FindObjectOfType<KairoGame>();
+        _game = UnityEngine.Object.FindAnyObjectByType<KairoGame>();
         _hara = GetF<Transform>(_game, "hara");
         _ball = GetF<Transform>(_game, "ball");
         _game.enabled = false; // 自分の Update を止め、こちらから直接呼ぶ

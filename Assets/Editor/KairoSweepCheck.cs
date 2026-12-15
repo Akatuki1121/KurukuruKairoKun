@@ -66,7 +66,7 @@ public static class KairoSweepCheck
                 case "EnterPlay":
                     if (EditorApplication.isPlaying)
                     {
-                        KairoGame game = UnityEngine.Object.FindObjectOfType<KairoGame>();
+                        KairoGame game = UnityEngine.Object.FindAnyObjectByType<KairoGame>();
                         if (game != null && GetF<Transform>(game, "hara") != null)
                         {
                             Add("PASS 再生: シーンの束ねができている");
@@ -173,7 +173,7 @@ public static class KairoSweepCheck
 
     private static void DriveSweep()
     {
-        _game = UnityEngine.Object.FindObjectOfType<KairoGame>();
+        _game = UnityEngine.Object.FindAnyObjectByType<KairoGame>();
         _hara = GetF<Transform>(_game, "hara");
         _ball = GetF<Transform>(_game, "ball");
         _game.enabled = false;

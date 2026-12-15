@@ -83,7 +83,7 @@ public static class GameTuning
     public const float SleepReentryDepth = 15f;
     public const float SleepQuietTiltThreshold = 0.1f;
     public const float SleepQuietShakeThreshold = 0.08f;
-    public const float SleepTimeDecayRate = 0f;
+    public static readonly float SleepTimeDecayRate = 0f; // const だと到達不能警告になるため readonly
     public const int SleepZMinCount = 1;
     public const int SleepZMaxCount = 3;
     public const float SleepZShallowInterval = 0.65f;

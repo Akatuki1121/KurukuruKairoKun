@@ -191,7 +191,7 @@ public sealed partial class KairoGame
         rect.sizeDelta = new Vector2(1100f, fontSize + 14f);
         label.fontSize = fontSize;
         label.alignment = TextAlignmentOptions.Left;
-        label.enableWordWrapping = false;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
     }
 
     // 板は文の長さに合わせて縮める。文が変わるたびに呼び直す。
