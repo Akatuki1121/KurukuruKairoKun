@@ -18,10 +18,47 @@ public sealed partial class KairoGame
         if (audioSource == null) audioSource = gameObject.AddComponent<AudioSource>();
         audioSource.playOnAwake = false;
         audioSource.loop = false;
-        // Unity 側で鳴らすのは、速さでピッチが変わる回転音だけ (2026-12-07 の決定)。
-        // 要素完了とネジ完了の音は、手の中のコントローラーから鳴る方が伝わるため DFPlayer 側で、
-        // ゲーム側は完了の合図をシリアルへ送る所までを担う (NotifyController)。
+        // 速さでピッチが変わる回転音は Unity 側 (2026-12-07 の決定)。
         spinTone = CreateTone(GameTuning.SpinToneFrequency, GameTuning.SpinToneDuration);
+        // 完了音は当初 DFPlayer 側の分担だったが、DFPlayer が鳴らないため
+        // 2026-12-15 に Unity 側で受ける形へ寄せた。音源は Kenney の CC0 パックから
+        // 用意した分 (P=0003 / C=0004 / F=0005、振りは folder03 の 002)。
+        // シーンへ割り当てず Resources から読む形にして、MainScene と TestScene の
+        // どちらから始めても同じ音が鳴るようにする。
+        seAudioSource = gameObject.AddComponent<AudioSource>();
+        seAudioSource.playOnAwake = false;
+        seAudioSource.loop = false;
+        elementCompleteClip = Resources.Load<AudioClip>("Audio/ElementComplete_P");
+        screwCompleteClip = Resources.Load<AudioClip>("Audio/ScrewComplete_C");
+        goalClip = Resources.Load<AudioClip>("Audio/Goal_F");
+        jumpShakeClip = Resources.Load<AudioClip>("Audio/JumpShake");
+        if (elementCompleteClip == null || screwCompleteClip == null || goalClip == null || jumpShakeClip == null)
+            Debug.LogWarning("効果音のクリップが読み込めていません (Assets/Resources/Audio)。");
+    }
+
+    // 完了の合図 (P / C / F) に対応する音を Unity 側で鳴らす。
+    // 合図の発生位置は既存の呼び出しのままで、再生だけをここが担う。
+    private void PlayCompletionSound(string marker)
+    {
+        if (seAudioSource == null) return;
+        AudioClip clip = marker == "P" ? elementCompleteClip
+            : marker == "C" ? screwCompleteClip
+            : marker == "F" ? goalClip
+            : null;
+        float volume = marker == "P" ? GameTuning.ElementCompleteVolume
+            : marker == "C" ? GameTuning.ScrewCompleteVolume
+            : GameTuning.GoalVolume;
+        if (clip == null) return;
+        seAudioSource.PlayOneShot(clip, volume);
+        Debug.Log($"効果音: {marker} ({clip.name}) を再生");
+    }
+
+    // 振りジャンプの音。跳び始めの瞬間にだけ鳴らす。
+    private void PlayJumpSound()
+    {
+        if (seAudioSource == null || jumpShakeClip == null) return;
+        seAudioSource.PlayOneShot(jumpShakeClip, GameTuning.JumpShakeVolume);
+        Debug.Log($"効果音: ジャンプ ({jumpShakeClip.name}) を再生");
     }
 
     // カメラは原ゼミちゃんの動きに少しだけついていく。

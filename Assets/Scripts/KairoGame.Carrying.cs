@@ -230,7 +230,11 @@ public sealed partial class KairoGame
 
         // 振りで跳ぶ (2026-11-12 の決定: 移動は傾け、ジャンプは振る、ボタンは使わない)。
         // 地面にいる時だけ跳び始め、跳んでいる間は重力で落ちて地面へ戻る。
-        if (input.Shaken && jumpOffset <= 0f) jumpVelocity = GameTuning.JumpVelocity;
+        if (input.Shaken && jumpOffset <= 0f)
+        {
+            jumpVelocity = GameTuning.JumpVelocity;
+            PlayJumpSound();
+        }
         if (jumpOffset > 0f || jumpVelocity > 0f)
         {
             jumpVelocity -= GameTuning.Gravity * deltaTime;

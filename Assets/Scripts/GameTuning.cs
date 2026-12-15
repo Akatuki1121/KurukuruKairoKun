@@ -183,6 +183,13 @@ public static class GameTuning
     public const float SpinSoundPitchResponse = 8f;
     public const float SpinSoundVolume = 0.18f;
     public const float SpinSoundUpdateInterval = 0.18f;
+    // 完了音 (Unity 側): DFPlayer が鳴らないため 2026-12-15 に Unity 側で受ける形へ寄せた。
+    // 回転音 (音量 0.18 × トーン振幅 0.35) に埋もれないよう、要素 < ネジ < ゴールの順に大きくする。
+    public const float ElementCompleteVolume = 0.55f;
+    public const float ScrewCompleteVolume = 0.7f;
+    public const float GoalVolume = 0.85f;
+    // 振りジャンプの音量。完了音より控えめに置く。
+    public const float JumpShakeVolume = 0.4f;
     // 生成トーン: 回転中の音・要素完了の手応え・ネジ完了の成功音。
     public const float SpinToneFrequency = 220f;
     public const float SpinToneDuration = 0.11f;

@@ -55,6 +55,13 @@ public sealed partial class KairoGame : MonoBehaviour
     private float jumpVelocity;
     private AudioSource audioSource;
     private AudioClip spinTone;
+    // 完了音とジャンプ音は回転音とは別の受け口で鳴らす。
+    // 回転音側は音量を毎フレーム書き換えるため、同じ受け口だと完了音まで消えてしまう。
+    private AudioSource seAudioSource;
+    private AudioClip elementCompleteClip;
+    private AudioClip screwCompleteClip;
+    private AudioClip goalClip;
+    private AudioClip jumpShakeClip;
     private Phase phase = Phase.Title;
     private float finishedAt;
     private int nodeIndex;
