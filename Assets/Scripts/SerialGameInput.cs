@@ -25,6 +25,8 @@ public sealed class SerialGameInput : IGameInput, IDisposable
     private bool hasNeutralTilt;
     private Vector2 smoothedStick;
     private bool hasSmoothedStick;
+    private Vector2 stickTarget;
+    private bool hasStickTarget;
     public bool IsAvailable => port != null && port.IsOpen && !disposed;
 
     public SerialGameInput(string portName)
@@ -120,8 +122,32 @@ public sealed class SerialGameInput : IGameInput, IDisposable
             return default;
         }
 
+        // 傾きの指数平滑はフレームに 1 回だけ。パケットが来ないフレームでも
+        // 直前の傾きを保ち続ける (0 へ戻すと移動が止まっては進む段差になる)。
+        if (hasStickTarget)
+        {
+            if (!hasSmoothedStick)
+            {
+                smoothedStick = stickTarget;
+                hasSmoothedStick = true;
+            }
+            else
+            {
+                float blend = deltaTime > 0f
+                    ? 1f - Mathf.Exp(-GameTuning.SerialTiltSmoothingResponse * deltaTime)
+                    : 1f;
+                smoothedStick = Vector2.Lerp(smoothedStick, stickTarget, blend);
+            }
+            latest.Tilt = smoothedStick;
+        }
+
         ControllerState result = latest;
-        latest = default;
+        // 回転量や振りのような出来事の分だけを消し、傾きは次のフレームへ残す。
+        latest.RotationDeltaDegrees = 0f;
+        latest.RotationSpeedDegreesPerSecond = 0f;
+        latest.RotationDirection = 0;
+        latest.Shaken = false;
+        latest.ShakeIntensity = 0f;
         return result;
     }
 
@@ -163,8 +189,9 @@ public sealed class SerialGameInput : IGameInput, IDisposable
         // 以前の atan2(gx, sqrt(gy^2+gz^2)) は静止姿勢で 80 度付近に張り付き、
         // 左右の片側がほとんど動かず、もう片側の符号も取れなかった。
         // スティックの x は左右 (tiltY 欄)、y は前後 (tiltX 欄) へ割り当てる。
-        // 左右は実機で符号が逆だったため、x だけ符号を返す (2026-12-09 の実機確認)。
-        Vector2 rawTilt = new Vector2(-tiltY, tiltX);
+        // 左右の符号は実機の結果が基準: 2026-12-15 の実機確認で
+        // 「右に倒したら左へ行った」ため、x は tiltY 欄をそのまま入れる形へ戻した。
+        Vector2 rawTilt = new Vector2(tiltY, tiltX);
         if (!hasNeutralTilt)
         {
             neutralTilt = rawTilt;
@@ -172,22 +199,12 @@ public sealed class SerialGameInput : IGameInput, IDisposable
         }
         Vector2 stickTilt = (rawTilt - neutralTilt) / GameTuning.SerialTiltFullDeflectionDegrees;
         if (stickTilt.magnitude > 1f) stickTilt = stickTilt.normalized;
-        // 指数平滑: パケットごとの小さい震えを均してから渡す。
-        // 最初の姿勢 (中立を取った直後) はスティック 0 のため、そこから滑らかに動き出す。
-        // 揺れの検出は平滑化前の previousTilt で行っており、こちらは傾きだけに効かせる。
-        if (!hasSmoothedStick)
-        {
-            smoothedStick = stickTilt;
-            hasSmoothedStick = true;
-        }
-        else
-        {
-            float blend = deltaTime > 0f
-                ? 1f - Mathf.Exp(-GameTuning.SerialTiltSmoothingResponse * deltaTime)
-                : 1f;
-            smoothedStick = Vector2.Lerp(smoothedStick, stickTilt, blend);
-        }
-        latest.Tilt = smoothedStick;
+        // 平滑化はここ (パケットごと) ではしない。1 フレームに複数パケットが
+        // 溜まると平滑化が重なって傾きが一気に跳び、位置の段差になるため
+        // (2026-12-15 実機確認「ワープしてたような」)。目標だけを残し、
+        // 平滑化は Read でフレームに 1 回だけ行う。
+        stickTarget = stickTilt;
+        hasStickTarget = true;
     }
 
     // コントローラー側への合図を 1 行送る。受け側がまだ繋がっていない時は送らない。

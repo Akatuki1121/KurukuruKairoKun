@@ -190,9 +190,9 @@ public sealed partial class KairoGame
     {
         switch (guidance)
         {
-            case GuidanceKind.Fast: return "速く回そう";
-            case GuidanceKind.Slow: return "ゆっくり回そう";
-            case GuidanceKind.Reverse: return "逆向きに回そう";
+            case GuidanceKind.Fast: return "手元のかいろくんをもっと速く回そう";
+            case GuidanceKind.Slow: return "手元のかいろくんをもっとゆっくり回そう";
+            case GuidanceKind.Reverse: return "手元のかいろくんを逆向きに回そう";
             default: return "回そう";
         }
     }
@@ -218,9 +218,7 @@ public sealed partial class KairoGame
             // 指示式: 今の指示と、合っているかどうかと、残りの回転数を見せる。
             float remainingGuidance = Mathf.Max(0f,
                 GameTuning.NodeTotalDegrees(nodeIndex) - spinStepDegrees) / GameTuning.DegreesPerRotation;
-            string matchLabel = input.RotationDirection == 0 ? "待っている"
-                : guidanceMatching ? "合っている！" : "指示と違う";
-            SetInstruction($"{GuidanceLabel(CurrentGuidance)}  •  {matchLabel}  •  あと {remainingGuidance:0.0} 回転  •  A / D・マウスボタン  •  ホイールで微調整");
+            SetInstruction($"{GuidanceLabel(CurrentGuidance)}。あと {remainingGuidance:0.0} 回転");
             return;
         }
 
@@ -228,12 +226,14 @@ public sealed partial class KairoGame
         float remainingRotations = Mathf.Max(0f, step.Degrees - spinStepDegrees) / GameTuning.DegreesPerRotation;
         string prefix;
         if (input.RotationDirection != 0 && input.RotationDirection != step.Direction)
-            prefix = "逆向きに回そう";
+            prefix = "手元のかいろくんを逆向きに回そう";
         else if (spinStepDegrees >= step.Degrees - GameTuning.SpinStepToleranceDegrees)
             prefix = "止まって決めよう";
         else
-            prefix = "スピンネジを回そう";
-        SetInstruction($"{prefix}  •  {DirectionLabel(step.Direction)} あと {remainingRotations:0.0} 回転  •  {spinStepIndex + 1}/{GameTuning.NodeCombinations[nodeIndex].Length}  •  A / D・マウスボタン  •  ホイールで微調整");
+            prefix = $"手元のかいろくんを{DirectionLabel(step.Direction)}に回そう";
+        SetInstruction(prefix == "止まって決めよう" || prefix == "手元のかいろくんを逆向きに回そう"
+            ? prefix
+            : $"{prefix}。あと {remainingRotations:0.0} 回転");
     }
 
     private static string DirectionLabel(int direction) => direction > 0 ? "右回り" : "左回り";

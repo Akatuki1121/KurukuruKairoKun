@@ -8,7 +8,8 @@ using UnityEngine.UI;
 // ここでは生成も初期配置もせず、シーンの実物を名前で束ねて動かすだけにする。
 public sealed partial class KairoGame : MonoBehaviour
 {
-    private enum Phase { Title, Carrying, Spinning, Finished }
+    // Approaching は置かれたかいろくんへ近づく段階、PickingUp は抱える位置まで上げる短い遷移。
+    private enum Phase { Title, Approaching, PickingUp, Carrying, Placing, Spinning, Finished }
 
     [SerializeField] private ControllerInput controllerInput;
 
@@ -35,12 +36,20 @@ public sealed partial class KairoGame : MonoBehaviour
     private TextMeshProUGUI sleepText;
     private Image spinBar;
     private GameObject spinBarRoot;
+    private GameObject sleepBarLabel;
+    private GameObject sleepBarBackground;
+    private GameObject spinBarLabel;
+    private RectTransform instructionPanel;
+    private RectTransform statusPanel;
+    private Renderer[] wallRenderers;
+    private Material[] wallMaterials;
     private GameObject titleObject;
     private Transform cameraTransform;
     private Transform currentMarker;
     private Transform[] roughnessMarkers;
     private Transform sliderBlock;
     private Vector3 carryVelocity;
+    private float carryYaw;
     private float carrySpeedRatio;
     private float jumpOffset;
     private float jumpVelocity;
@@ -62,6 +71,14 @@ public sealed partial class KairoGame : MonoBehaviour
     private float shakeIntensity;
     private float flashUntil;
     private float lastPitchUpdate;
+    private float pickupTimer;
+    private Vector3 pickupStartPosition;
+    private Vector3 pickupStartHaraPosition;
+    private Quaternion pickupStartHaraRotation;
+    private float placeTimer;
+    private Vector3 placeStartBallPosition;
+    private Vector3 placeStartHaraPosition;
+    private Quaternion placeStartHaraRotation;
 
 
     private void Start()
@@ -74,16 +91,25 @@ public sealed partial class KairoGame : MonoBehaviour
         }
         SetDockContactActive(0, true);
         SetupAudio();
-        if (Camera.main != null) cameraTransform = Camera.main.transform;
+        if (Camera.main != null)
+        {
+            cameraTransform = Camera.main.transform;
+            Camera.main.fieldOfView = GameTuning.CameraFieldOfView;
+            Camera.main.clearFlags = CameraClearFlags.SolidColor;
+            Camera.main.backgroundColor = new Color(0.937f, 0.965f, 0.945f, 1f);
+            Vector3 camPos = cameraTransform.position;
+            camPos.y = GameTuning.CameraHeight;
+            cameraTransform.position = camPos;
+        }
         if (titleObject != null)
         {
-            SetInstruction("傾ける・振る・回す・キー入力でスタート");
+            SetInstruction("入力するとスタートします");
         }
         else
         {
-            // タイトルは TitleScene 側が担う。このシーンから直接始めた時は運搬から始める。
-            phase = Phase.Carrying;
-            SetCarryingInstruction();
+            // タイトルは TitleScene 側が担う。このシーンから直接始めた時も、
+            // 置かれたかいろくんへ近づいて持ち上げる所から始める。
+            BeginApproach();
         }
         UpdateBallChargeVisual();
     }
@@ -108,12 +134,14 @@ public sealed partial class KairoGame : MonoBehaviour
                                                         Mouse.current.rightButton.wasPressedThisFrame));
             if (anyInput)
             {
-                phase = Phase.Carrying;
                 if (titleObject != null) titleObject.SetActive(false);
-                SetCarryingInstruction();
+                BeginApproach();
             }
         }
+        else if (phase == Phase.Approaching) UpdateApproaching(input, deltaTime);
+        else if (phase == Phase.PickingUp) UpdatePickingUp(input, deltaTime);
         else if (phase == Phase.Carrying) UpdateCarrying(input, deltaTime);
+        else if (phase == Phase.Placing) UpdatePlacing(input, deltaTime);
         else if (phase == Phase.Spinning) UpdateSpinning(input, deltaTime);
         else if (phase == Phase.Finished)
         {
@@ -126,7 +154,8 @@ public sealed partial class KairoGame : MonoBehaviour
 
         if (currentMarker != null)
         {
-            bool show = phase == Phase.Carrying || phase == Phase.Spinning;
+            bool show = phase == Phase.Approaching || phase == Phase.PickingUp ||
+                        phase == Phase.Carrying || phase == Phase.Placing || phase == Phase.Spinning;
             currentMarker.gameObject.SetActive(show);
             if (show)
             {

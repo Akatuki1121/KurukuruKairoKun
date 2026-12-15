@@ -300,6 +300,8 @@ public static class KairoDebugCheck
         float charge = GetF<float>(_game, "charge");
         Add(charge > 0.5f ? $"PASS チャージ: 30 秒運搬で {charge:0.00}" : $"FAIL チャージ: 溜まりが {charge:0.00} しかない");
 
+        CheckPickup();
+
         CheckBallRotation();
 
         // ノード 3 台を順に完了させる
@@ -310,6 +312,13 @@ public static class KairoDebugCheck
             Vector2 target2 = (Vector2)Call(_game, "ArrivalTarget");
             ResetAt(new Vector3(target2.x, 0f, target2.y));
             Call(_game, "UpdateCarrying", new ControllerState(), 0.05f);
+            bool beganPlacing = PhaseName() == "Placing";
+            for (int i = 0; i < 30 && PhaseName() == "Placing"; i++)
+                Call(_game, "UpdatePlacing", new ControllerState(), 0.05f);
+            if (node == 0)
+                Add(beganPlacing && PhaseName() == "Spinning"
+                    ? "PASS 置く: 近づいたら置きに行き、回す段階へ入った"
+                    : $"FAIL 置く: 段階が {PhaseName()} で止まっている");
             if (PhaseName() != "Spinning")
             {
                 Add($"FAIL 到達 {node + 1} 台目: ドックへ着いてもスピンが始まらない");
@@ -354,6 +363,26 @@ public static class KairoDebugCheck
         Vector3 gap = _ball.position - (_hara.position + _hara.forward * GameTuning.BallCarryForward + Vector3.up * GameTuning.BallCarryHeight);
         Add(gap.magnitude < 0.35f ? $"PASS 抱え位置: 正面の胸の高さに収まる (差 {gap.magnitude:0.00})"
             : $"FAIL 抱え位置: 目標から {gap.magnitude:0.00} ずれている");
+    }
+
+    // 持ち上げ: 置かれた球から離れている間は近づく段階のままで、近くへ来たら
+    // 持ち上げの遷移を経て運搬へ入ること。持ち上げ前は帯電が進まないことも見る。
+    private static void CheckPickup()
+    {
+        SetPhase("Approaching");
+        SetF(_game, "charge", 0f);
+        ResetAt(new Vector3(-13.5f, 0f, 7.6f));
+        _ball.position = new Vector3(-11.5f, 0.9f, 7.6f);
+        Call(_game, "UpdateApproaching", new ControllerState(), 0.05f);
+        bool stayedApproaching = PhaseName() == "Approaching" && GetF<float>(_game, "charge") <= 0f;
+        _ball.position = new Vector3(-12.9f, 0.9f, 7.6f);
+        Call(_game, "UpdateApproaching", new ControllerState(), 0.05f);
+        bool beganPickup = PhaseName() == "PickingUp";
+        for (int i = 0; i < 20 && PhaseName() == "PickingUp"; i++)
+            Call(_game, "UpdatePickingUp", new ControllerState(), 0.05f);
+        Add(stayedApproaching && beganPickup && PhaseName() == "Carrying"
+            ? "PASS 持ち上げ: 近づいて持ち上げ、運搬へ入った"
+            : $"FAIL 持ち上げ: 段階が {PhaseName()} で止まっている");
     }
 
     private static void CheckWrongDirection()
@@ -551,3 +580,5 @@ public static class KairoDebugCheck
 // 再読み込み用の更新印 2026-12-10 その3
 
 // 再読み込み用の更新印 2026-12-10 検証
+
+// 再読み込み用の更新印 2026-12-15

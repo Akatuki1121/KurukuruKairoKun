@@ -21,18 +21,17 @@ public sealed partial class KairoGame
         SetDockContactConnected(nodeIndex);
         if (nodeIndex == GameTuning.SpinNodeCount - 1)
         {
-            // 回路が全部つながった。あとはゴールの LED まで運ぶだけ。
+            // 回路が全部つながった。ドックの上のかいろくんを持ち上げて、ゴールの LED まで運ぶ。
             goalOpen = true;
-            phase = Phase.Carrying;
             progress = 0f;
-            SetInstruction("回路がつながった！ ゴールの LED まで運ぼう");
+            BeginApproach();
             return;
         }
         nodeIndex++;
         SetDockContactActive(nodeIndex, true);
-        phase = Phase.Carrying;
         progress = 0f;
-        SetCarryingInstruction();
+        // 球はドックの上に置かれた状態から、近づいて持ち上げ直す。
+        BeginApproach();
     }
 
     private static bool SceneExists(string sceneName)
@@ -59,11 +58,12 @@ public sealed partial class KairoGame
             doorRenderer.material.EnableKeyword("_EMISSION");
             doorRenderer.material.SetColor("_EmissionColor", GameTuning.DoorGoalGlowColor);
         }
-        SetInstruction("ゴール！ クリア！  •  R で最初から");
+        SetInstruction("ゴール！");
     }
 
     private void SetCarryingInstruction()
     {
-        SetInstruction("傾けてそっと運ぶ  •  振るとジャンプ  •  矢印キー / 傾け  •  A / D・マウスでネジ回転");
+        // 一文に一つのことだけを置く。眠っている間は、そっと運ぶことを伝える。
+        SetInstruction(sleepEnabled && !awake ? "そっと運ぼう" : "傾けて運ぼう");
     }
 }

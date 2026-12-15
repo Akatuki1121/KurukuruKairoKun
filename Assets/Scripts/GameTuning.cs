@@ -44,6 +44,25 @@ public static class GameTuning
     // 落とし始める距離と、間際での速度の割合の下限。
     public const float CarryDockApproachRadius = 0.7f;
     public const float CarryDockApproachMinScale = 0.35f;
+    // 持ち上げ: 置かれたかいろくんへ近づいて、抱える位置まで上げる段階。
+    // 判定は平面距離で、開始時の初期距離 (約 0.88) とネジ完了後のドックからの距離 (約 0.85) より
+    // 狭くして、置かれた状態から近づく一手が要る形にする。点合わせにはならない広さ。
+    public const float PickupDistance = 0.75f;
+    // 持ち上げの遷移にかける時間 (秒)。短く、でも上がる動きが見える長さ。
+    public const float PickupDurationSeconds = 0.45f;
+    // 置く: ドックへ近づいたら、原ゼミちゃんが自分で置きに行く段階。
+    // 置くボタンは無いので、判定は点合わせにならない広さで取る。
+    public const float PlaceTriggerDistance = 0.95f;
+    // 置く遷移にかける時間 (秒)。ドックの前まで寄って、球を下ろす動きが見える長さ。
+    public const float PlaceDurationSeconds = 0.7f;
+    // 持ち上げと置くの屈み: 体を前へ倒す角度と、体の高さの下がり幅。
+    // 専用クリップが無い分、球の上下と同期させて動きを読めるようにする。
+    public const float LiftBendDegrees = 14f;
+    public const float LiftBendDip = 0.09f;
+    // 置く直前の合図: この距離まで近づいたら、ドック接点の明滅を強くする。
+    public const float PlaceHintDistance = 1.7f;
+    public const float DockPulseNormal = 1.6f;
+    public const float DockPulseHint = 3.2f;
     public const float BallCarryForward = 0.58f;
     public const float BallCarryHeight = 1.0f;
     public const float BallCarryFollowRate = 14f;
@@ -170,15 +189,19 @@ public static class GameTuning
     // 生成トーンの音量。
     public const float ToneAmplitude = 0.35f;
     // カメラの追従: 原ゼミちゃんの位置に対する画面の寄せ方と、動ける範囲。
-    public const float CameraFollowXFactor = 0.62f;
-    public const float CameraMinX = -9.5f;
-    public const float CameraMaxX = 9.5f;
-    public const float CameraFollowZFactor = 0.8f;
-    public const float CameraZOffset = -10.6f;
-    public const float CameraMinZ = -16.6f;
-    public const float CameraMaxZ = -6.4f;
+    public const float CameraFollowXFactor = 0.92f;
+    public const float CameraMinX = -13.5f;
+    public const float CameraMaxX = 13.5f;
+    public const float CameraFollowZFactor = 0.88f;
+    public const float CameraZOffset = -7.8f;
+    public const float CameraMinZ = -13.0f;
+    public const float CameraMaxZ = -4.6f;
     // 運搬の加速度 (10/秒) よりは緩やかに、追随の遅れが目立たない所まで上げた値。
     public const float CameraFollowResponse = 4.5f;
+    // 2人が主役に見えるよう、カメラは低く寄せて画角も狭める (2026-12-13 本人指摘)。
+    // 回転と揺れは入れないまま、距離と画角だけで大きく見せる。
+    public const float CameraHeight = 6.0f;
+    public const float CameraFieldOfView = 31f;
     // カメラの先読み: 進んでいる先を少しだけ早く映して、追随の遅れを目立たなくする。
     public const float CameraLookAheadTime = 0.3f;
     // 回路とドアの色: つながった回路の色、ゴール時のドアの光。

@@ -13,7 +13,13 @@ public sealed partial class KairoGame
         Transform root = stage.transform;
 
         hara = FindChild(root, "原ゼミちゃん");
-        if (hara != null) haraAnimator = hara.GetComponent<Animator>();
+        if (hara != null)
+        {
+            haraAnimator = hara.GetComponent<Animator>();
+            // 歩行クリップの OnFootstep イベントの受け口 (警告と停止の防止)。
+            if (hara.GetComponent<FootstepEventReceiver>() == null)
+                hara.gameObject.AddComponent<FootstepEventReceiver>();
+        }
         ball = FindChild(root, "かいろくん");
         if (hara == null || ball == null) { Debug.LogError("束ね失敗: 原ゼミちゃん / かいろくん が見つかりません"); return false; }
 
@@ -57,6 +63,7 @@ public sealed partial class KairoGame
             if (contactRenderer != null) dockContactMaterials[i] = contactRenderer.material;
         }
 
+        CollectWalls(root);
         currentMarker = FindChild(root, "Current marker");
         sleepText = FindChild(root, "SleepText")?.GetComponent<TextMeshProUGUI>();
         if (sleepText == null)
@@ -129,7 +136,9 @@ public sealed partial class KairoGame
             else if (image.name == "SleepBar") sleepBar = image;
             else if (image.name == "SpinBar") spinBar = image;
             else if (image.name == "SpinBarBG") spinBarRoot = image.gameObject;
+            else if (image.name == "SleepBarBG") sleepBarBackground = image.gameObject;
         }
+        BuildHudPanelsAndLabels(hud);
         SetSpinBarVisible(false);
         return instruction != null && status != null;
     }
@@ -144,5 +153,215 @@ public sealed partial class KairoGame
         shadow.effectColor = new Color(1f, 1f, 1f, 0.85f);
         shadow.effectDistance = new Vector2(2f, -2f);
         shadow.useGraphicAlpha = true;
+    }
+    // ゲージの意味と文字の読みやすさ (2026-12-13 本人指摘):
+    // バーだけでは何のゲージか分からないため名前を付け、文字は半透明の白い帯の上に置く。
+    private void BuildHudPanelsAndLabels(GameObject hud)
+    {
+        // 原神の配置の物差し: 目的の文は左上に置き、画面の上の中央を空ける。
+        LayoutHudText(instruction, -24f, 36f);
+        LayoutHudText(status, -92f, 25f);
+        instructionPanel = AddHudPanel(hud, "InstructionPanel", -18f, 60f);
+        statusPanel = AddHudPanel(hud, "StatusPanel", -88f, 42f);
+        LayoutGauge(hud, "SleepBarBG", sleepBar, 108f);
+        LayoutGauge(hud, "ChargeBarBG", chargeBar, 76f);
+        LayoutGauge(hud, "SpinBarBG", spinBar, 44f);
+        AddHudPanel(hud, "GaugePanel", new Vector2(0.5f, 0f), new Vector2(0f, 76f), new Vector2(700f, 112f));
+        sleepBarLabel = AddGaugeLabel(hud, "SleepBarLabel", "眠り", 108f, GaugeIconKind.Moon, new Color(0.35f, 0.75f, 0.95f, 1f));
+        AddGaugeLabel(hud, "ChargeBarLabel", "帯電", 76f, GaugeIconKind.Bolt, new Color(0.31f, 0.69f, 0.50f, 1f));
+        spinBarLabel = AddGaugeLabel(hud, "SpinBarLabel", "ネジ", 44f, GaugeIconKind.Screw, new Color(0.85f, 0.62f, 0.15f, 1f));
+        if (sleepText != null) sleepText.gameObject.SetActive(false);
+        // 色は画面の中の物と結び付ける。眠りは水色、帯電は接点の明滅と同じ緑、ネジは金。
+        if (sleepBar != null) sleepBar.color = new Color(0.35f, 0.75f, 0.95f, 1f);
+        if (chargeBar != null) chargeBar.color = new Color(0.31f, 0.69f, 0.50f, 1f);
+        if (spinBar != null) spinBar.color = new Color(0.85f, 0.62f, 0.15f, 1f);
+        RefreshHudPanels();
+    }
+
+    private enum GaugeIconKind { Moon, Bolt, Screw }
+
+    private static void LayoutHudText(TextMeshProUGUI label, float top, float fontSize)
+    {
+        if (label == null) return;
+        RectTransform rect = label.rectTransform;
+        rect.anchorMin = new Vector2(0f, 1f);
+        rect.anchorMax = new Vector2(0f, 1f);
+        rect.pivot = new Vector2(0f, 1f);
+        rect.anchoredPosition = new Vector2(36f, top);
+        rect.sizeDelta = new Vector2(1100f, fontSize + 14f);
+        label.fontSize = fontSize;
+        label.alignment = TextAlignmentOptions.Left;
+        label.enableWordWrapping = false;
+    }
+
+    // 板は文の長さに合わせて縮める。文が変わるたびに呼び直す。
+    private void RefreshHudPanels()
+    {
+        ResizeHudPanel(instruction, instructionPanel, 60f);
+        ResizeHudPanel(status, statusPanel, 42f);
+    }
+
+    private static void ResizeHudPanel(TextMeshProUGUI label, RectTransform panel, float height)
+    {
+        if (label == null || panel == null) return;
+        float width = Mathf.Clamp(label.preferredWidth + 40f, 180f, 1180f);
+        panel.sizeDelta = new Vector2(width, height);
+        panel.gameObject.SetActive(label.text.Length > 0);
+    }
+
+    private static void LayoutGauge(GameObject hud, string backgroundName, Image fill, float y)
+    {
+        Transform background = hud.transform.Find(backgroundName);
+        if (background is RectTransform backgroundRect)
+            backgroundRect.anchoredPosition = new Vector2(20f, y);
+        if (fill != null) fill.rectTransform.anchoredPosition = new Vector2(20f, y);
+    }
+
+    private static RectTransform AddHudPanel(GameObject hud, string name, float top, float height)
+    {
+        Transform existing = hud.transform.Find(name);
+        if (existing != null)
+        {
+            var existingRect = (RectTransform)existing;
+            existingRect.anchorMin = new Vector2(0f, 1f);
+            existingRect.anchorMax = new Vector2(0f, 1f);
+            existingRect.pivot = new Vector2(0f, 1f);
+            existingRect.anchoredPosition = new Vector2(18f, top);
+            existingRect.sizeDelta = new Vector2(420f, height);
+            return existingRect;
+        }
+        var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Outline));
+        go.transform.SetParent(hud.transform, false);
+        var rect = (RectTransform)go.transform;
+        rect.anchorMin = new Vector2(0f, 1f);
+        rect.anchorMax = new Vector2(0f, 1f);
+        rect.pivot = new Vector2(0f, 1f);
+        rect.anchoredPosition = new Vector2(18f, top);
+        rect.sizeDelta = new Vector2(420f, height);
+        var image = go.GetComponent<Image>();
+        image.color = new Color(1f, 1f, 1f, 0.82f);
+        image.raycastTarget = false;
+        var outline = go.GetComponent<Outline>();
+        outline.effectColor = new Color(0.31f, 0.69f, 0.50f, 0.65f);
+        outline.effectDistance = new Vector2(1.5f, -1.5f);
+        go.transform.SetAsFirstSibling();
+        return rect;
+    }
+
+    private static void AddHudPanel(GameObject hud, string name, Vector2 anchor, Vector2 position, Vector2 size)
+    {
+        if (hud.transform.Find(name) != null) return;
+        var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Outline));
+        go.transform.SetParent(hud.transform, false);
+        var rect = (RectTransform)go.transform;
+        rect.anchorMin = anchor;
+        rect.anchorMax = anchor;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+        var image = go.GetComponent<Image>();
+        image.color = new Color(1f, 1f, 1f, 0.82f);
+        image.raycastTarget = false;
+        var outline = go.GetComponent<Outline>();
+        outline.effectColor = new Color(0.31f, 0.69f, 0.50f, 0.65f);
+        outline.effectDistance = new Vector2(1.5f, -1.5f);
+        go.transform.SetAsFirstSibling();
+    }
+
+    private GameObject AddGaugeLabel(GameObject hud, string name, string text, float y, GaugeIconKind iconKind, Color iconColor)
+    {
+        Transform existing = hud.transform.Find(name);
+        GameObject go = existing != null ? existing.gameObject : new GameObject(name, typeof(RectTransform));
+        if (existing == null) go.transform.SetParent(hud.transform, false);
+        var rect = (RectTransform)go.transform;
+        rect.anchorMin = new Vector2(0.5f, 0f);
+        rect.anchorMax = new Vector2(0.5f, 0f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = new Vector2(-262f, y);
+        rect.sizeDelta = new Vector2(110f, 28f);
+        var label = go.GetComponent<TextMeshProUGUI>();
+        if (label == null) label = go.AddComponent<TextMeshProUGUI>();
+        if (instruction != null) label.font = instruction.font;
+        label.text = text;
+        label.fontSize = 24f;
+        label.alignment = TextAlignmentOptions.Right;
+        label.raycastTarget = false;
+        ApplyReadableStyle(label);
+        AddGaugeIcon(hud, name + "Icon", iconKind, iconColor, y, go);
+        return go;
+    }
+
+    // 印はコードで描く。小さい形でも月・稲妻・ねじの頭として読める輪郭にする。
+    private static void AddGaugeIcon(GameObject hud, string name, GaugeIconKind kind, Color color, float y, GameObject labelObject)
+    {
+        Transform existing = hud.transform.Find(name);
+        GameObject go = existing != null ? existing.gameObject : new GameObject(name, typeof(RectTransform), typeof(Image));
+        if (existing == null) go.transform.SetParent(hud.transform, false);
+        var rect = (RectTransform)go.transform;
+        rect.anchorMin = new Vector2(0.5f, 0f);
+        rect.anchorMax = new Vector2(0.5f, 0f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = new Vector2(-330f, y);
+        rect.sizeDelta = new Vector2(26f, 26f);
+        var image = go.GetComponent<Image>();
+        image.sprite = CreateGaugeIconSprite(kind);
+        image.color = color;
+        image.raycastTarget = false;
+        // 名前の表示・非表示と対にする。親は名前側にせず、同じ切り替えを受ける受け口として残す。
+        var follower = go.GetComponent<GaugeIconFollower>();
+        if (follower == null) follower = go.AddComponent<GaugeIconFollower>();
+        follower.target = labelObject;
+    }
+
+    private static Sprite CreateGaugeIconSprite(GaugeIconKind kind)
+    {
+        const int size = 48;
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        for (int py = 0; py < size; py++)
+        for (int px = 0; px < size; px++)
+        {
+            float x = (px + 0.5f) / size * 2f - 1f;
+            float y = (py + 0.5f) / size * 2f - 1f;
+            bool filled = kind switch
+            {
+                GaugeIconKind.Moon => x * x + y * y < 0.72f && (x - 0.38f) * (x - 0.38f) + (y - 0.22f) * (y - 0.22f) > 0.42f,
+                GaugeIconKind.Bolt => Mathf.Abs(x + y * 0.45f) < 0.42f && y > -0.9f && y < 0.9f && !(y < 0f && x > 0.05f) && !(y > 0.1f && x < -0.35f),
+                _ => x * x + y * y < 0.72f && !(Mathf.Abs(x) < 0.13f && Mathf.Abs(y) < 0.58f) && !(Mathf.Abs(y) < 0.13f && Mathf.Abs(x) < 0.58f),
+            };
+            texture.SetPixel(px, py, filled ? Color.white : Color.clear);
+        }
+        texture.Apply();
+        return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+    }
+
+    // カメラと2人の間に入る壁を薄くするための受け口 (2026-12-13 本人指定)。
+    // 当たりや歩ける範囲は変えず、見た目だけを透過させる。
+    private void CollectWalls(Transform root)
+    {
+        var renderers = new System.Collections.Generic.List<Renderer>();
+        foreach (Renderer renderer in root.GetComponentsInChildren<Renderer>(true))
+        {
+            if (renderer.gameObject.name.ToLowerInvariant().Contains("wall"))
+                renderers.Add(renderer);
+        }
+        wallRenderers = renderers.ToArray();
+        wallMaterials = new Material[wallRenderers.Length];
+        for (int i = 0; i < wallRenderers.Length; i++)
+        {
+            Material material = wallRenderers[i].material;
+            wallMaterials[i] = material;
+            // 壁ごとに面の大きさへ合わせて繰り返す。同じ繰り返しを長い壁へ当てると模様が横へ伸びる。
+            Vector3 bounds = wallRenderers[i].bounds.size;
+            float length = Mathf.Max(bounds.x, bounds.z);
+            float height = Mathf.Max(bounds.y, 0.5f);
+            material.mainTextureScale = new Vector2(Mathf.Max(1f, length / 4.5f), Mathf.Max(1f, height / 4.5f));
+            if (material.HasProperty("_Surface")) material.SetFloat("_Surface", 1f);
+            if (material.HasProperty("_Blend")) material.SetFloat("_Blend", 0f);
+            if (material.HasProperty("_SrcBlend")) material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            if (material.HasProperty("_DstBlend")) material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            if (material.HasProperty("_ZWrite")) material.SetFloat("_ZWrite", 0f);
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        }
     }
 }

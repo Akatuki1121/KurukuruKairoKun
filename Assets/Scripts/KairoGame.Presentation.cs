@@ -35,15 +35,55 @@ public sealed partial class KairoGame
         position.x = Mathf.Lerp(position.x, targetX, blend);
         position.z = Mathf.Lerp(position.z, targetZ, blend);
         cameraTransform.position = position;
+        UpdateWallFade();
+    }
+
+    // 手前にある壁 (原ゼミちゃんよりカメラ側) は薄くして、2人とドックを隠さない。
+    private void UpdateWallFade()
+    {
+        if (wallRenderers == null || hara == null) return;
+        for (int i = 0; i < wallRenderers.Length; i++)
+        {
+            if (wallRenderers[i] == null || wallMaterials[i] == null) continue;
+            Bounds bounds = wallRenderers[i].bounds;
+            // カメラと原ゼミちゃんの間に入り、横方向も重なる壁だけを薄くする。
+            bool inFront = bounds.max.z < hara.position.z - 0.6f
+                && hara.position.x > bounds.min.x - 1.2f
+                && hara.position.x < bounds.max.x + 1.2f;
+            float targetAlpha = inFront ? 0.22f : 1f;
+            Material material = wallMaterials[i];
+            string prop = material.HasProperty("_BaseColor") ? "_BaseColor" : "_Color";
+            Color color = material.GetColor(prop);
+            color.a = Mathf.MoveTowards(color.a, targetAlpha, Time.deltaTime * 3f);
+            // 不透明に戻った壁は不透明として描く。透ける壁同士の重なりで模様が崩れるのを避ける。
+            bool transparent = color.a < 0.99f;
+            if (material.HasProperty("_Surface")) material.SetFloat("_Surface", transparent ? 1f : 0f);
+            if (material.HasProperty("_ZWrite")) material.SetFloat("_ZWrite", transparent ? 0f : 1f);
+            if (transparent) material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            else material.DisableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.renderQueue = transparent
+                ? (int)UnityEngine.Rendering.RenderQueue.Transparent
+                : (int)UnityEngine.Rendering.RenderQueue.Geometry;
+            material.SetColor(prop, color);
+            if (material.HasProperty("_Color")) material.SetColor("_Color", color);
+        }
     }
 
     // 原ゼミちゃんのアニメーターへ、進行と入力の状態を渡す。
     private void UpdateAnimator(ControllerState input)
     {
         if (haraAnimator == null) return;
-        float moveAmount = phase == Phase.Carrying ? carrySpeedRatio : 0f;
-        haraAnimator.SetFloat("Speed", moveAmount, GameTuning.AnimatorDampTime, Time.deltaTime);
-        haraAnimator.SetBool("IsCarrying", phase == Phase.Carrying);
+        float moveAmount = phase == Phase.Carrying || phase == Phase.Approaching ? carrySpeedRatio : 0f;
+        // Move 状態は Speed を歩行クリップの再生速度そのものに使う作り。
+        // 速度の比率 (0〜1) をそのまま渡すと、緩い傾きでは再生が止まったように
+        // 見えて滑って移動する形になる (2026-12-15 実機確認)。
+        // 歩いている間は再生速度が 0.55〜1.1 の範囲に収まるよう割り直し、
+        // 止まった時だけ 0 へ落として Idle への遷移に任せる。
+        float animatorSpeed = moveAmount <= 0.02f
+            ? 0f
+            : Mathf.Lerp(0.55f, 1.1f, Mathf.Clamp01(moveAmount));
+        haraAnimator.SetFloat("Speed", animatorSpeed, GameTuning.AnimatorDampTime, Time.deltaTime);
+        haraAnimator.SetBool("IsCarrying", phase == Phase.Carrying || phase == Phase.PickingUp || phase == Phase.Placing);
         haraAnimator.SetBool("IsSpinning", phase == Phase.Spinning);
     }
 
@@ -144,6 +184,7 @@ public sealed partial class KairoGame
     {
         if (spinBarRoot != null) spinBarRoot.SetActive(visible);
         if (spinBar != null) spinBar.gameObject.SetActive(visible);
+        if (spinBarLabel != null) spinBarLabel.SetActive(visible);
     }
 
     private void UpdateStatus()
@@ -151,33 +192,38 @@ public sealed partial class KairoGame
         if (chargeBar != null) chargeBar.fillAmount = charge;
         if (sleepBar != null)
         {
-            bool showSleepBar = sleepEnabled && phase == Phase.Carrying;
+            bool showSleepBar = sleepEnabled && (phase == Phase.Approaching || phase == Phase.PickingUp || phase == Phase.Carrying || phase == Phase.Placing);
             sleepBar.gameObject.SetActive(showSleepBar);
+            if (sleepBarBackground != null) sleepBarBackground.SetActive(showSleepBar);
+            if (sleepBarLabel != null) sleepBarLabel.SetActive(showSleepBar);
             sleepBar.fillAmount = showSleepBar ? sleepDepth / GameTuning.SleepMaximum : 0f;
         }
         if (spinBar != null) spinBar.fillAmount = progress / GameTuning.NodeTotalDegrees(nodeIndex);
         SetSpinBarVisible(phase == Phase.Spinning);
         UpdateRoutePulse();
         if (status == null) return;
-        string chargeLabel = $"帯電 {charge:P0}";
-        string sleepLabel = sleepEnabled ? (awake ? "起きている" : $"眠り {sleepDepth / GameTuning.SleepMaximum:P0}") : "起きている";
-        if (phase == Phase.Carrying)
+        // 今の段階で要る数字だけを出す。操作の予備はここへ置かない。
+        if (phase == Phase.Approaching || phase == Phase.PickingUp)
+            status.text = $"スピン地点 {nodeIndex + 1}/{GameTuning.SpinNodeCount}";
+        else if (phase == Phase.Carrying)
         {
-            // そっと運ぶ: 揺れの小ささが続いていることが、数字だけでなく言葉でも伝わる形にする。
             string gentleLabel = shakeIntensity >= GameTuning.ChargeJoltThreshold ? "揺れている"
                 : shakeIntensity <= GameTuning.CarryGentleShakeThreshold ? "そっと運べている"
                 : "運んでいる";
-            status.text = $"スピン地点 {nodeIndex + 1}/{GameTuning.SpinNodeCount}   {chargeLabel}   {sleepLabel}   揺れ {shakeIntensity:P0}   {gentleLabel}";
+            status.text = gentleLabel;
         }
+        else if (phase == Phase.Placing)
+            status.text = "置きに行っている";
         else if (phase == Phase.Spinning)
-            status.text = $"スピン地点 {nodeIndex + 1}/{GameTuning.SpinNodeCount}   ネジ {progress / GameTuning.NodeTotalDegrees(nodeIndex):P0}   {chargeLabel}";
+            status.text = $"ネジ {progress / GameTuning.NodeTotalDegrees(nodeIndex):P0}";
         else
-            status.text = $"CLEAR   {chargeLabel}";
+            status.text = "CLEAR";
+        RefreshHudPanels();
     }
 
     private void SetInstruction(string text)
     {
-        if (instruction != null) instruction.text = text;
+        if (instruction != null) { instruction.text = text; RefreshHudPanels(); }
     }
 
     private void SetRouteColor(int legIndex, Color color)
@@ -212,7 +258,14 @@ public sealed partial class KairoGame
     {
         SetDockContactFloat(nodeIndex, "_Active", 0f);
         SetDockContactFloat(nodeIndex, "_Connected", 1f);
+        SetDockContactFloat(nodeIndex, "_PulseStrength", GameTuning.DockPulseNormal);
     }
+
+    // 置く直前の合図: ドックへ近づいたら接点の明滅を強くして、
+    // 近づいたことで置かれることが分かるようにする。
+    private void SetDockContactHint(bool near)
+        => SetDockContactFloat(nodeIndex, "_PulseStrength",
+            near ? GameTuning.DockPulseHint : GameTuning.DockPulseNormal);
 
     private void SetDockContactFloat(int nodeIndex, string propertyName, float value)
     {
