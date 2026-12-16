@@ -99,6 +99,7 @@ public sealed partial class KairoGame : MonoBehaviour
         }
         SetDockContactActive(0, true);
         SetupAudio();
+        SetupSpinArcs();
         if (Camera.main != null)
         {
             cameraTransform = Camera.main.transform;
@@ -126,6 +127,7 @@ public sealed partial class KairoGame : MonoBehaviour
     {
         ControllerState input = controllerInput != null ? controllerInput.State : default;
         UpdateBall(input);
+        UpdateSpinArcs(input);
         UpdateSound(input);
 
         float deltaTime = Time.deltaTime;

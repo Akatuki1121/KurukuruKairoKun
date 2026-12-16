@@ -103,8 +103,8 @@ public static class GameTuning
     public const float SliderImpactHalfZ = 1.0f;
     public static readonly Vector4[] RoughnessAreas =
     {
-        // 通路A終端の短い予告区間 (仮置き)。部屋2に近い側にだけ置く。
-        new Vector4(-2f, -4f, 0.65f, 0.65f),
+        // 近道の途中にある短い予告区間。部屋2に近い側にだけ置く。
+        new Vector4(-3.2f, -1.2f, 0.65f, 0.65f),
         // 通路B中央の本番区間 (仮置き)。通路B後半の歩行幅いっぱいに置き、まっすぐ抜けると必ず通る。
         new Vector4(11.4f, -0.7f, 1.6f, 1.0f)
     };
@@ -147,6 +147,14 @@ public static class GameTuning
     public const float SpinStopHoldSeconds = 0.25f;
     // 回転数の表示 (度→回転) の換算。
     public const float DegreesPerRotation = 360f;
+    // 回転している感の演出 (弧状の軌跡線): 弧が回転量へ追従する割合と、
+    // 濃さが最大になる回転速度、濃さの上限と追従の速さ。
+    // 運搬中の回転とドックでのスピンの両方で、回している実感が出る所に置く
+    // (2026-12-16 本人の希望)。
+    public const float SpinArcFollowRatio = 0.85f;
+    public const float SpinArcFullSpeedDegrees = 420f;
+    public const float SpinArcMaxIntensity = 1.0f;
+    public const float SpinArcIntensityResponse = 10f;
 
     // 指示式スピン (1 台目): 指示が切り替わる間隔と、「速く」「遅く」の速さの境目 (度/秒)。
     // 速くは境目以上、遅くは境目以下で、どちらも基本の向き (+1 右回り) が前提。
@@ -258,14 +266,18 @@ public static class GameTuning
     // 舞台は回路図の形: 部品 (ネジ部屋) を配線 (通路) でつなぐ。
     // 歩ける範囲は、部屋 4 つ (3 部屋とゴールの小部屋) と配線の矩形。
     // 並び: 0-3 部屋1・部屋2・部屋3・ゴール小部屋、4-5 通路A前半・後半、
-    // 6-7 通路B前半・後半、8 通路C (部屋3とゴールの小部屋の間)、9-11 通路Bの迂回路 (南の連絡・東の脚・北の連絡)。
+    // 6-7 通路B前半・後半、8 通路C (部屋3とゴールの小部屋の間)、9-11 通路Bの迂回路 (南の連絡・東の脚・北の連絡)、
+    // 12-13 通路Aから部屋2へ斜めに入る近道、14 ドア2から通路Bへ斜めに入る近道。
+    // 近道は運搬距離を短くするための分で、回す時間が全体の主役になるよう寄せた
+    // (2026-12-16 本人の希望「経路自体を短くする案で」)。
     // InsideWalkArea は各矩形を四方 0.3 ずつ狭めて判定するため、端が接するだけの矩形同士は
     // 0.6 の隙間ができて通れなくなる。通路側の矩形は部屋側へ 0.7 だけ食い込ませてあり、
     // 狭めた後も 0.1 重なる (2026-11-27 の検証で、食い込ませ前は部屋1を出られなかった)。
-    public static readonly float[] WalkAreaX = { -11.5f, 3.4f, 12.2f, 17.1f, -8f, -4.05f, 9.15f, 11.4f, 16.2f, 12.55f, 14.05f, 12.55f };
-    public static readonly float[] WalkAreaZ = { 4.8f, -5.4f, 5.6f, 5.6f, -1.25f, -4f, -3.4f, -0.35f, 5.6f, -2.45f, -0.6f, 1.15f };
-    public static readonly float[] WalkAreaHalfX = { 4.5f, 4.2f, 4f, 0.9f, 1.6f, 3.95f, 2.25f, 1.6f, 0.7f, 2.45f, 0.95f, 2.45f };
-    public static readonly float[] WalkAreaHalfZ = { 4f, 3.8f, 3.6f, 1.3f, 2.75f, 1.6f, 1.6f, 3.05f, 1.3f, 0.65f, 2.5f, 0.75f };
+    // 近道の矩形は、ドアの開閉を迂回できないよう部屋側の矩形とは重ねていない。
+    public static readonly float[] WalkAreaX = { -11.5f, 3.4f, 12.2f, 17.1f, -8f, -4.05f, 9.15f, 11.4f, 16.2f, 12.55f, 14.05f, 12.55f, -4.9f, -1.6f, 9.0f };
+    public static readonly float[] WalkAreaZ = { 4.8f, -5.4f, 5.6f, 5.6f, -1.25f, -4f, -3.4f, -0.35f, 5.6f, -2.45f, -0.6f, 1.15f, -0.2f, -1.4f, -2.2f };
+    public static readonly float[] WalkAreaHalfX = { 4.5f, 4.2f, 4f, 0.9f, 1.6f, 3.95f, 2.25f, 1.6f, 0.7f, 2.45f, 0.95f, 2.45f, 2.5f, 2.4f, 1.8f };
+    public static readonly float[] WalkAreaHalfZ = { 4f, 3.8f, 3.6f, 1.3f, 2.75f, 1.6f, 1.6f, 3.05f, 1.3f, 0.65f, 2.5f, 0.75f, 1.7f, 1.9f, 1.6f };
     // ドア (各部屋の出口)。中心と、抜ける向き (ドアはその向きを塞ぐ)。
     // 当たり判定: 原ゼミちゃんの体の半径、ドアの厚みと幅の半分。
     public const float CharacterRadius = 0.38f;
@@ -280,12 +292,14 @@ public static class GameTuning
     public static readonly float[] DoorDirX = { 0f, 1f, 1f };
     public static readonly float[] DoorDirZ = { -1f, 0f, 0f };
     // 動かない障害物: 天蓋の柱 12 本と、部屋の隅の背の高い部品 3 つ。
-    public static readonly float[] BlockerX = { -14.45f, -14.45f, -10.35f, -10.35f, 1.35f, 1.35f, 5.45f, 5.45f, 9.75f, 9.75f, 13.85f, 13.85f, -7.9f, -0.1f, 8.9f };
-    public static readonly float[] BlockerZ = { 2.75f, 6.85f, 2.75f, 6.85f, -7.45f, -3.35f, -7.45f, -3.35f, 3.55f, 7.65f, 3.55f, 7.65f, 8f, -8.5f, 8.5f };
+    // 部屋2の柱は、ネジ台を部屋の北西へ寄せた分だけ一緒に移してある (2026-12-16)。
+    public static readonly float[] BlockerX = { -14.45f, -14.45f, -10.35f, -10.35f, -0.45f, -0.45f, 3.65f, 3.65f, 9.75f, 9.75f, 13.85f, 13.85f, -7.9f, -0.1f, 8.9f };
+    public static readonly float[] BlockerZ = { 2.75f, 6.85f, 2.75f, 6.85f, -5.85f, -1.75f, -5.85f, -1.75f, 3.55f, 7.65f, 3.55f, 7.65f, 8f, -8.5f, 8.5f };
     public static readonly float[] BlockerHalf = { 0.14f, 0.14f, 0.14f, 0.14f, 0.14f, 0.14f, 0.14f, 0.14f, 0.14f, 0.14f, 0.14f, 0.14f, 0.42f, 0.42f, 0.42f };
-    // ネジ台 (上に乗れる低い台)。
-    public static readonly float[] PlatformX = { -12.4f, 3.4f, 11.8f };
-    public static readonly float[] PlatformZ = { 4.8f, -5.4f, 5.6f };
+    // ネジ台 (上に乗れる低い台)。1台目は出口寄り、2台目は部屋の北西へ寄せて
+    // 運搬距離を短くしてある (2026-12-16)。
+    public static readonly float[] PlatformX = { -11.6f, 1.6f, 11.8f };
+    public static readonly float[] PlatformZ = { 3.8f, -3.8f, 5.6f };
     public static readonly float[] PlatformHalfX = { 2.3f, 2.3f, 2.3f };
     public static readonly float[] PlatformHalfZ = { 2.3f, 2.3f, 2.3f };
     public static readonly float[] PlatformTop = { 0.38f, 0.38f, 0.38f };

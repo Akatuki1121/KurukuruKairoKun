@@ -166,6 +166,43 @@ public sealed partial class KairoGame
         ball.rotation = ballWobbleRotation * ballSpinRotation;
     }
 
+    // 回転している感の演出: かいろくんの周りの弧と、スピン中のネジの周りの弧。
+    // 素材は Shader Graph (Kairo/SpinArc) で、Resources から読んで複製して使う
+    // (濃さを別々に変えるため)。MainScene と TestScene のどちらでも同じ形になる。
+    private SpinArcEffect ballArcs;
+    private SpinArcEffect screwArcs;
+
+    private void SetupSpinArcs()
+    {
+        Material source = Resources.Load<Material>("Materials/SpinArc");
+        if (source == null)
+        {
+            Debug.LogWarning("回転の弧の素材が読み込めていません (Assets/Resources/Materials/SpinArc)。");
+            return;
+        }
+        ballArcs = SpinArcEffect.Create(new Material(source),
+            GameTuning.BallRadius + 0.09f, GameTuning.BallRadius + 0.27f, false);
+        screwArcs = SpinArcEffect.Create(new Material(source), 0.7f, 0.87f, true);
+    }
+
+    private void UpdateSpinArcs(ControllerState input)
+    {
+        float deltaTime = Time.deltaTime;
+        if (ballArcs != null && ball != null)
+            ballArcs.UpdateEffect(ball.position, input.RotationDeltaDegrees,
+                input.RotationSpeedDegreesPerSecond, deltaTime);
+        if (screwArcs != null)
+        {
+            bool spinning = phase == Phase.Spinning && screws != null && screws[nodeIndex] != null;
+            Vector3 center = spinning
+                ? screws[nodeIndex].position + Vector3.up * 0.42f
+                : Vector3.zero;
+            screwArcs.UpdateEffect(center,
+                spinning ? input.RotationDeltaDegrees : 0f,
+                spinning ? input.RotationSpeedDegreesPerSecond : 0f, deltaTime);
+        }
+    }
+
     private void UpdateSound(ControllerState input)
     {
         if (audioSource == null) return;
