@@ -11,6 +11,7 @@ public sealed class TitleController : MonoBehaviour
 {
     private ControllerInput controllerInput;
     private Transform titleBall;
+    private Vector3 titleBallBasePosition;
 
     private void Start()
     {
@@ -18,13 +19,36 @@ public sealed class TitleController : MonoBehaviour
         ApplyReadablePanels();
         // タイトルの球 (TitleBall) があれば、ゆっくり回し続けて「回すものだ」と伝える。
         GameObject ball = GameObject.Find("TitleBall");
-        if (ball != null) titleBall = ball.transform;
+        if (ball != null)
+        {
+            titleBall = ball.transform;
+            titleBallBasePosition = titleBall.position;
+        }
+        // 原ゼミちゃんがかいろくんを抱えて歩く姿をタイトルにする (2026-12-16 本人の希望)。
+        // 歩行クリップの足音イベントの受け口も付けて、警告が出ない形にする。
+        GameObject hara = GameObject.Find("原ゼミちゃん");
+        if (hara != null)
+        {
+            if (hara.GetComponent<FootstepEventReceiver>() == null)
+                hara.AddComponent<FootstepEventReceiver>();
+            Animator animator = hara.GetComponent<Animator>();
+            if (animator != null)
+            {
+                animator.SetBool("IsCarrying", true);
+                animator.SetFloat("Speed", 0.8f);
+            }
+        }
     }
 
     private void Update()
     {
         if (titleBall != null)
+        {
             titleBall.Rotate(Vector3.up, GameTuning.TitleBallRotationSpeed * Time.deltaTime, Space.World);
+            // 歩くリズムに合わせて、抱えた球がわずかに上下する。
+            float bob = Mathf.Sin(Time.time * Mathf.PI * 2f * 1.65f) * 0.015f;
+            titleBall.position = titleBallBasePosition + Vector3.up * bob;
+        }
 
         ControllerState input = controllerInput != null ? controllerInput.State : default;
         bool anyInput = input.Tilt.magnitude >= GameTuning.SceneTransitionTiltMagnitude || input.Shaken ||
