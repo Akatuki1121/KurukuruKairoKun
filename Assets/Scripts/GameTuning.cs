@@ -179,6 +179,9 @@ public static class GameTuning
     // シーン遷移の傾き入力: 説明しながらコントローラーを持っている間の誤開始・誤戻りを
     // 避けるため、傾きははっきり倒した時 (スティックの大きさ) だけ遷移に使う (2026-12-16)。
     public const float SceneTransitionTiltMagnitude = 0.6f;
+    // タイトル開始: かいろくんを左右どちらかへ一回転 (正味の回転量) 回したら開始する
+    // (2026-12-16 本人の希望)。傾き・振りでは開始しない。
+    public const float TitleStartRotationDegrees = 360f;
     // リザルト表示のガード: クリア表示を見せる間を確保してから、戻る入力を受け付ける (秒)。
     public const float ResultReturnGuardSeconds = 2.75f;
     // 回転音: 速さで変わるピッチと音量、音の出し直しの間隔。

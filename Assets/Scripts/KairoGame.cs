@@ -63,6 +63,7 @@ public sealed partial class KairoGame : MonoBehaviour
     private AudioClip goalClip;
     private AudioClip jumpShakeClip;
     private Phase phase = Phase.Title;
+    private float titleStartRotationDegrees;
     private float finishedAt;
     private int nodeIndex;
     private int spinStepIndex;
@@ -110,7 +111,7 @@ public sealed partial class KairoGame : MonoBehaviour
         }
         if (titleObject != null)
         {
-            SetInstruction("入力するとスタートします");
+            SetInstruction("かいろくんを一回転させてスタート");
         }
         else
         {
@@ -130,12 +131,11 @@ public sealed partial class KairoGame : MonoBehaviour
         float deltaTime = Time.deltaTime;
         if (phase == Phase.Title)
         {
-            // 最初のひと押しは何でもよい: しっかり傾ける・振る・回転 (ボール / A・D / ホイール) に加え、
-            // どのキーでも、マウスのクリックでも始まる。押す物ごとに始められない物があると、
-            // 入力が届いていても「始まらない」ように見えてしまうため。傾きだけは、
-            // 説明中に持っている間の誤開始を避けて、はっきり倒した時に限る (TitleScene と同じ)。
-            bool anyInput = input.Tilt.magnitude >= GameTuning.SceneTransitionTiltMagnitude || input.Shaken ||
-                            Mathf.Abs(input.RotationDeltaDegrees) > GameTuning.InputDeadZone ||
+            // 開始は、かいろくんを左右どちらかへ一回転回した時 (TitleScene と同じ。
+            // 2026-12-16 本人の希望)。逆向きに回した分は差し引く。傾き・振りでは
+            // 開始せず、キー・マウスはコントローラーが使えない時の予備として残す。
+            titleStartRotationDegrees += input.RotationDeltaDegrees;
+            bool anyInput = Mathf.Abs(titleStartRotationDegrees) >= GameTuning.TitleStartRotationDegrees ||
                             (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame) ||
                             (Mouse.current != null && (Mouse.current.leftButton.wasPressedThisFrame ||
                                                         Mouse.current.rightButton.wasPressedThisFrame));

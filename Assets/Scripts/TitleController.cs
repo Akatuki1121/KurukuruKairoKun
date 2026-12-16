@@ -4,14 +4,15 @@ using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// タイトルシーン。最初のひと押し (しっかり傾ける・振る・回す・キー・マウス) でゲームへ進む。
-// 傾きは、説明中にコントローラーを持っている間の誤開始を避けるため、
-// はっきり倒した時だけ開始に使う。このシーン単体で再生しても、そのまま確認できる。
+// タイトルシーン。かいろくんを左右どちらかへ一回転回したらゲームへ進む
+// (2026-12-16 本人の希望)。傾き・振りでは開始しない。キー・マウスは予備。
+// このシーン単体で再生しても、そのまま確認できる。
 public sealed class TitleController : MonoBehaviour
 {
     private ControllerInput controllerInput;
     private Transform titleBall;
     private Vector3 titleBallBasePosition;
+    private float startRotationDegrees;
 
     private void Start()
     {
@@ -51,12 +52,13 @@ public sealed class TitleController : MonoBehaviour
         }
 
         ControllerState input = controllerInput != null ? controllerInput.State : default;
-        bool anyInput = input.Tilt.magnitude >= GameTuning.SceneTransitionTiltMagnitude || input.Shaken ||
-                        Mathf.Abs(input.RotationDeltaDegrees) > GameTuning.InputDeadZone ||
-                        (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame) ||
-                        (Mouse.current != null && (Mouse.current.leftButton.wasPressedThisFrame ||
-                                                    Mouse.current.rightButton.wasPressedThisFrame));
-        if (anyInput) RequestStart();
+        // 一回転の積み上げ: 逆向きに回した分は差し引く (正味の回転量)。
+        startRotationDegrees += input.RotationDeltaDegrees;
+        bool rotatedFullTurn = Mathf.Abs(startRotationDegrees) >= GameTuning.TitleStartRotationDegrees;
+        bool fallbackInput = (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame) ||
+                             (Mouse.current != null && (Mouse.current.leftButton.wasPressedThisFrame ||
+                                                         Mouse.current.rightButton.wasPressedThisFrame));
+        if (rotatedFullTurn || fallbackInput) RequestStart();
     }
 
     public void RequestStart()
