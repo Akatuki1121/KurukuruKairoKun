@@ -5,6 +5,8 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 // リザルトシーン。クリアを示し、ひと押しでタイトルへ戻る。タイム表示はしない。
+// クリア表示を見せる間はガードで確保し、戻る入力は意図のあるもの
+// (しっかり傾ける・振る・キー・マウス) に限る。回転の継続だけでは戻らない。
 public sealed class ResultController : MonoBehaviour
 {
     private ControllerInput controllerInput;
@@ -19,11 +21,9 @@ public sealed class ResultController : MonoBehaviour
 
     private void Update()
     {
-        if (Time.time - shownAt < 0.75f) return; // 前のシーンの入力の持ち越しを避ける
+        if (Time.time - shownAt < GameTuning.ResultReturnGuardSeconds) return; // クリア表示を見せる間と、前のシーンの入力の持ち越しを避ける
         ControllerState input = controllerInput != null ? controllerInput.State : default;
-        bool anyInput = Mathf.Abs(input.Tilt.x) >= GameTuning.TiltDeadZone ||
-                        Mathf.Abs(input.Tilt.y) >= GameTuning.TiltDeadZone || input.Shaken ||
-                        Mathf.Abs(input.RotationDeltaDegrees) > GameTuning.InputDeadZone ||
+        bool anyInput = input.Tilt.magnitude >= GameTuning.SceneTransitionTiltMagnitude || input.Shaken ||
                         (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame) ||
                         (Mouse.current != null && (Mouse.current.leftButton.wasPressedThisFrame ||
                                                     Mouse.current.rightButton.wasPressedThisFrame));

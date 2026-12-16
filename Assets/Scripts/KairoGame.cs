@@ -130,11 +130,11 @@ public sealed partial class KairoGame : MonoBehaviour
         float deltaTime = Time.deltaTime;
         if (phase == Phase.Title)
         {
-            // 最初のひと押しは何でもよい: 傾け・振り・回転 (ボール / A・D / ホイール) に加え、
+            // 最初のひと押しは何でもよい: しっかり傾ける・振る・回転 (ボール / A・D / ホイール) に加え、
             // どのキーでも、マウスのクリックでも始まる。押す物ごとに始められない物があると、
-            // 入力が届いていても「始まらない」ように見えてしまうため。
-            bool anyInput = Mathf.Abs(input.Tilt.x) >= GameTuning.TiltDeadZone ||
-                            Mathf.Abs(input.Tilt.y) >= GameTuning.TiltDeadZone || input.Shaken ||
+            // 入力が届いていても「始まらない」ように見えてしまうため。傾きだけは、
+            // 説明中に持っている間の誤開始を避けて、はっきり倒した時に限る (TitleScene と同じ)。
+            bool anyInput = input.Tilt.magnitude >= GameTuning.SceneTransitionTiltMagnitude || input.Shaken ||
                             Mathf.Abs(input.RotationDeltaDegrees) > GameTuning.InputDeadZone ||
                             (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame) ||
                             (Mouse.current != null && (Mouse.current.leftButton.wasPressedThisFrame ||

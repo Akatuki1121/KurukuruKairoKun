@@ -4,8 +4,9 @@ using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// タイトルシーン。最初のひと押し (傾け・振り・回転・キー・マウス) でゲームへ進む。
-// このシーン単体で再生しても、そのまま確認できる。
+// タイトルシーン。最初のひと押し (しっかり傾ける・振る・回す・キー・マウス) でゲームへ進む。
+// 傾きは、説明中にコントローラーを持っている間の誤開始を避けるため、
+// はっきり倒した時だけ開始に使う。このシーン単体で再生しても、そのまま確認できる。
 public sealed class TitleController : MonoBehaviour
 {
     private ControllerInput controllerInput;
@@ -26,8 +27,7 @@ public sealed class TitleController : MonoBehaviour
             titleBall.Rotate(Vector3.up, GameTuning.TitleBallRotationSpeed * Time.deltaTime, Space.World);
 
         ControllerState input = controllerInput != null ? controllerInput.State : default;
-        bool anyInput = Mathf.Abs(input.Tilt.x) >= GameTuning.TiltDeadZone ||
-                        Mathf.Abs(input.Tilt.y) >= GameTuning.TiltDeadZone || input.Shaken ||
+        bool anyInput = input.Tilt.magnitude >= GameTuning.SceneTransitionTiltMagnitude || input.Shaken ||
                         Mathf.Abs(input.RotationDeltaDegrees) > GameTuning.InputDeadZone ||
                         (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame) ||
                         (Mouse.current != null && (Mouse.current.leftButton.wasPressedThisFrame ||

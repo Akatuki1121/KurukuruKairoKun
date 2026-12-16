@@ -176,15 +176,22 @@ public static class GameTuning
     public const float CarryGentleShakeThreshold = 0.35f;
     // タイトルの球の回転: タイトル画面で「回すものだ」と伝わるための、ゆっくりした回転 (度/秒)。
     public const float TitleBallRotationSpeed = 45f;
+    // シーン遷移の傾き入力: 説明しながらコントローラーを持っている間の誤開始・誤戻りを
+    // 避けるため、傾きははっきり倒した時 (スティックの大きさ) だけ遷移に使う (2026-12-16)。
+    public const float SceneTransitionTiltMagnitude = 0.6f;
+    // リザルト表示のガード: クリア表示を見せる間を確保してから、戻る入力を受け付ける (秒)。
+    public const float ResultReturnGuardSeconds = 2.75f;
     // 回転音: 速さで変わるピッチと音量、音の出し直しの間隔。
     public const float SpinSoundBasePitch = 0.7f;
     public const float SpinSoundPitchRange = 1.1f;
     public const float SpinSoundPitchSpeed = 480f;
     public const float SpinSoundPitchResponse = 8f;
-    public const float SpinSoundVolume = 0.18f;
+    // 発表会場のPCスピーカーでも聞き取れるよう、実効 (音量 × トーン振幅 0.35) が
+    // 0.175 になる値。完了音 (0.55〜0.85) の並びは下回るままにする (2026-12-16)。
+    public const float SpinSoundVolume = 0.5f;
     public const float SpinSoundUpdateInterval = 0.18f;
     // 完了音 (Unity 側): DFPlayer が鳴らないため 2026-12-15 に Unity 側で受ける形へ寄せた。
-    // 回転音 (音量 0.18 × トーン振幅 0.35) に埋もれないよう、要素 < ネジ < ゴールの順に大きくする。
+    // 回転音 (音量 0.5 × トーン振幅 0.35) に埋もれないよう、要素 < ネジ < ゴールの順に大きくする。
     public const float ElementCompleteVolume = 0.55f;
     public const float ScrewCompleteVolume = 0.7f;
     public const float GoalVolume = 0.85f;
