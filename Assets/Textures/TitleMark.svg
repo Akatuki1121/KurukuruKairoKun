@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- くるくるかいろくん タイトルマーク: かいろくんと回転の矢印 (2026-12-16) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <path d="M 169.1 420.1 A 355 355 0 0 1 833.7 362.0" fill="none" stroke="#123524" stroke-width="74"/>
+  <polygon points="873.9,448.1 879.9,276.4 738.5,342.4" fill="#123524"/>
+  <path d="M 854.9 603.9 A 355 355 0 0 1 190.3 662.0" fill="none" stroke="#50B080" stroke-width="74"/>
+  <polygon points="150.1,575.9 144.1,747.6 285.5,681.6" fill="#50B080"/>
+  <circle cx="512" cy="512" r="228" fill="#50B080"/>
+  <clipPath id="body"><circle cx="512" cy="512" r="228"/></clipPath>
+  <rect x="284" y="617" width="456" height="123" fill="#123524" clip-path="url(#body)"/>
+  <circle cx="512" cy="512" r="228" fill="none" stroke="#123524" stroke-width="22"/>
+  <ellipse cx="430" cy="470" rx="26" ry="36" fill="#123524"/>
+  <ellipse cx="594" cy="470" rx="26" ry="36" fill="#123524"/>
+  <ellipse cx="436" cy="459" rx="10" ry="13" fill="#DDF0E2"/>
+  <ellipse cx="600" cy="459" rx="10" ry="13" fill="#DDF0E2"/>
+  <path d="M 463 499 A 52 48 0 0 0 561 499" fill="none" stroke="#123524" stroke-width="20" stroke-linecap="round"/>
+  <circle cx="362" cy="567" r="17" fill="#DDF0E2"/>
+  <circle cx="662" cy="567" r="17" fill="#DDF0E2"/>
+</svg>
