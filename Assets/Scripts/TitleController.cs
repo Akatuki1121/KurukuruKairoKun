@@ -11,6 +11,8 @@ public sealed class TitleController : MonoBehaviour
 {
     private ControllerInput controllerInput;
     private Transform titleBall;
+    private Transform hara;
+    private Animator haraAnimator;
     private Vector3 titleBallBasePosition;
     private float startRotationDegrees;
 
@@ -27,16 +29,17 @@ public sealed class TitleController : MonoBehaviour
         }
         // 原ゼミちゃんがかいろくんを抱えて歩く姿をタイトルにする (2026-12-16 本人の希望)。
         // 歩行クリップの足音イベントの受け口も付けて、警告が出ない形にする。
-        GameObject hara = GameObject.Find("原ゼミちゃん");
-        if (hara != null)
+        GameObject haraObject = GameObject.Find("原ゼミちゃん");
+        if (haraObject != null)
         {
-            if (hara.GetComponent<FootstepEventReceiver>() == null)
-                hara.AddComponent<FootstepEventReceiver>();
-            Animator animator = hara.GetComponent<Animator>();
-            if (animator != null)
+            hara = haraObject.transform;
+            if (haraObject.GetComponent<FootstepEventReceiver>() == null)
+                haraObject.AddComponent<FootstepEventReceiver>();
+            haraAnimator = haraObject.GetComponent<Animator>();
+            if (haraAnimator != null)
             {
-                animator.SetBool("IsCarrying", true);
-                animator.SetFloat("Speed", 0.8f);
+                haraAnimator.SetBool("IsCarrying", true);
+                haraAnimator.SetFloat("Speed", 0.8f);
             }
         }
     }
@@ -59,6 +62,12 @@ public sealed class TitleController : MonoBehaviour
                              (Mouse.current != null && (Mouse.current.leftButton.wasPressedThisFrame ||
                                                          Mouse.current.rightButton.wasPressedThisFrame));
         if (rotatedFullTurn || fallbackInput) RequestStart();
+    }
+
+    // 歩行クリップの腕振りの上へ、かいろくんを支える腕の形を重ねる。
+    private void LateUpdate()
+    {
+        CarryArmPose.Apply(haraAnimator, hara, 1f);
     }
 
     public void RequestStart()

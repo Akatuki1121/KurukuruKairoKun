@@ -124,6 +124,18 @@ public sealed partial class KairoGame
         haraAnimator.SetBool("IsSpinning", phase == Phase.Spinning);
     }
 
+    // 抱えている間は、歩行クリップの腕振りの上へ支える腕の形を重ねる。
+    // 持ち上げ・置く段階で急に切り替わらないよう、重みを滑らかに寄せる。
+    private float carryArmPoseWeight;
+
+    private void LateUpdate()
+    {
+        bool carrying = phase == Phase.Carrying || phase == Phase.PickingUp || phase == Phase.Placing;
+        float target = carrying ? 1f : 0f;
+        carryArmPoseWeight = Mathf.MoveTowards(carryArmPoseWeight, target, Time.deltaTime * 4f);
+        CarryArmPose.Apply(haraAnimator, hara, carryArmPoseWeight);
+    }
+
     // かいろくんの回転の所有はここ。スピンの回転 (エンコーダーの入力分) と、
     // 運搬の揺れの傾きを別々に持ち、最後に重ねて ball へ出す。
     // 揺れ側が ball.rotation を絶対値で上書きすると、溜まった回転が消えてしまうため、
