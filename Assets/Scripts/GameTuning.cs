@@ -197,30 +197,38 @@ public static class GameTuning
     public const float SpinSoundPitchRange = 1.1f;
     public const float SpinSoundPitchSpeed = 480f;
     public const float SpinSoundPitchResponse = 8f;
-    // 発表会場のPCスピーカーでも聞き取れるよう、実効 (音量 × トーン振幅 0.35) が
-    // 0.175 になる値。完了音 (0.55〜0.85) の並びは下回るままにする (2026-12-16)。
+    // 音量の並びは、音源自体の大きさ (RMS) を測った実効値で揃えてある
+    // (2026-12-17)。基準はPCスピーカー音量20で、発表時に本人が変える分は
+    // 全体の大きさとして効き、相対の並びは保たれる。実効RMSの目安は
+    // BGM -35dB < 足音 -34 < 指示tick -32.5 < ジャンプ・置く・持ち上げ
+    // -29前後 < 目覚める -26 < 扉 -25 < 回転音 -25 (鳴っている間の平均)
+    // < タイトル開始 -24 < 完了P -23 < 完了C -22.2 < ゴールF -19.7。
+    // 回転音は実効 (音量 × トーン振幅 0.35) が 0.175 になる値で、
+    // 回している間はっきり聞こえ、完了音の下に収まる。
     public const float SpinSoundVolume = 0.5f;
     public const float SpinSoundUpdateInterval = 0.18f;
     // 完了音 (Unity 側): DFPlayer が鳴らないため 2026-12-15 に Unity 側で受ける形へ寄せた。
-    // 回転音 (音量 0.5 × トーン振幅 0.35) に埋もれないよう、要素 < ネジ < ゴールの順に大きくする。
-    public const float ElementCompleteVolume = 0.55f;
-    public const float ScrewCompleteVolume = 0.7f;
-    public const float GoalVolume = 0.85f;
-    // 振りジャンプの音量。完了音より控えめに置く。
-    public const float JumpShakeVolume = 0.4f;
-    // BGM の音量。発表で説明しながら遊ぶ場面でも声と効果音の邪魔にならないよう、
-    // 回転音 (実効 0.175) より下の小さめに置く (2026-12-17)。
-    public const float BgmVolume = 0.12f;
-    // 場面の効果音 (2026-12-17 追加)。BGM (0.12) より上、完了音 (0.55〜0.85) より下に置く。
-    // 音源は Kenney の CC0 パック (interface / impact / digital) から選んだ分。
-    public const float PickupVolume = 0.3f;
-    public const float PlaceVolume = 0.3f;
-    public const float DoorOpenVolume = 0.35f;
-    public const float WakeVolume = 0.3f;
-    public const float GuidanceMatchVolume = 0.25f;
-    // 足音は歩く間ずっと鳴るため、かなり控えめに置く。
-    public const float FootstepVolume = 0.1f;
-    public const float TitleStartVolume = 0.4f;
+    // 音源自体の大きさが P は大きく C・F は小さいため、設定値の並びとは逆に
+    // P を下げ、C・F を上げて、実効で要素 < ネジ < ゴールの順にした。
+    public const float ElementCompleteVolume = 0.28f;
+    public const float ScrewCompleteVolume = 0.85f;
+    public const float GoalVolume = 0.95f;
+    // 振りジャンプの音量。音源が小さいため設定値は上げ、実効は中ほどより下。
+    public const float JumpShakeVolume = 0.48f;
+    // BGM の音量。音源自体が大きいため設定値は小さく、実効では一番下に置く。
+    // 発表で説明しながら遊ぶ場面でも声と効果音の邪魔にならない大きさ。
+    public const float BgmVolume = 0.1f;
+    // 場面の効果音 (2026-12-17 追加)。音源は Kenney の CC0 パック
+    // (interface / impact / digital) から選んだ分。設定値は音源ごとの
+    // 大きさの違いを吸収する値で、実効の並びは上の目安のとおり。
+    public const float PickupVolume = 0.55f;
+    public const float PlaceVolume = 0.48f;
+    public const float DoorOpenVolume = 0.4f;
+    public const float WakeVolume = 0.37f;
+    public const float GuidanceMatchVolume = 0.45f;
+    // 足音は歩く間ずっと鳴るため、実効ではBGMのすぐ上に控えめに置く。
+    public const float FootstepVolume = 0.33f;
+    public const float TitleStartVolume = 0.5f;
     // 生成トーン: 回転中の音・要素完了の手応え・ネジ完了の成功音。
     public const float SpinToneFrequency = 220f;
     public const float SpinToneDuration = 0.11f;
