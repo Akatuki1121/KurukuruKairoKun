@@ -138,38 +138,6 @@ public sealed partial class KairoGame
         position.x = Mathf.Lerp(position.x, targetX, blend);
         position.z = Mathf.Lerp(position.z, targetZ, blend);
         cameraTransform.position = position;
-        UpdateWallFade();
-    }
-
-    // 手前にある壁 (原ゼミちゃんよりカメラ側) は薄くして、2人とドックを隠さない。
-    private void UpdateWallFade()
-    {
-        if (wallRenderers == null || hara == null) return;
-        for (int i = 0; i < wallRenderers.Length; i++)
-        {
-            if (wallRenderers[i] == null || wallMaterials[i] == null) continue;
-            Bounds bounds = wallRenderers[i].bounds;
-            // カメラと原ゼミちゃんの間に入り、横方向も重なる壁だけを薄くする。
-            bool inFront = bounds.max.z < hara.position.z - 0.6f
-                && hara.position.x > bounds.min.x - 1.2f
-                && hara.position.x < bounds.max.x + 1.2f;
-            float targetAlpha = inFront ? 0.22f : 1f;
-            Material material = wallMaterials[i];
-            string prop = material.HasProperty("_BaseColor") ? "_BaseColor" : "_Color";
-            Color color = material.GetColor(prop);
-            color.a = Mathf.MoveTowards(color.a, targetAlpha, Time.deltaTime * 3f);
-            // 不透明に戻った壁は不透明として描く。透ける壁同士の重なりで模様が崩れるのを避ける。
-            bool transparent = color.a < 0.99f;
-            if (material.HasProperty("_Surface")) material.SetFloat("_Surface", transparent ? 1f : 0f);
-            if (material.HasProperty("_ZWrite")) material.SetFloat("_ZWrite", transparent ? 0f : 1f);
-            if (transparent) material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            else material.DisableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            material.renderQueue = transparent
-                ? (int)UnityEngine.Rendering.RenderQueue.Transparent
-                : (int)UnityEngine.Rendering.RenderQueue.Geometry;
-            material.SetColor(prop, color);
-            if (material.HasProperty("_Color")) material.SetColor("_Color", color);
-        }
     }
 
     // 原ゼミちゃんのアニメーターへ、進行と入力の状態を渡す。

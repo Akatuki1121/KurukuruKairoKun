@@ -41,8 +41,6 @@ public sealed partial class KairoGame : MonoBehaviour
     private GameObject spinBarLabel;
     private RectTransform instructionPanel;
     private RectTransform statusPanel;
-    private Renderer[] wallRenderers;
-    private Material[] wallMaterials;
     private GameObject titleObject;
     private Transform cameraTransform;
     private Transform currentMarker;
@@ -120,6 +118,7 @@ public sealed partial class KairoGame : MonoBehaviour
             Vector3 camPos = cameraTransform.position;
             camPos.y = GameTuning.CameraHeight;
             cameraTransform.position = camPos;
+            cameraTransform.rotation = Quaternion.Euler(GameTuning.CameraPitchDegrees, 0f, 0f);
         }
         if (titleObject != null)
         {

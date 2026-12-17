@@ -66,7 +66,7 @@ public sealed partial class KairoGame
             if (contactRenderer != null) dockContactMaterials[i] = contactRenderer.material;
         }
 
-        CollectWalls(root);
+        AdjustWallTextureScale(root);
         currentMarker = FindChild(root, "Current marker");
         sleepText = FindChild(root, "SleepText")?.GetComponent<TextMeshProUGUI>();
         if (sleepText == null)
@@ -337,34 +337,27 @@ public sealed partial class KairoGame
         return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
     }
 
-    // カメラと2人の間に入る壁を薄くするための受け口 (2026-12-13 本人指定)。
-    // 当たりや歩ける範囲は変えず、見た目だけを透過させる。
-    private void CollectWalls(Transform root)
+    // 壁の模様は面の大きさへ合わせて繰り返す。同じ繰り返しを長い壁へ当てると模様が横へ伸びる。
+    // 壁は不透明のまま描く。半透明で奥を見せる形にはしない (2026-12-17 本人指定)。
+    private void AdjustWallTextureScale(Transform root)
     {
-        var renderers = new System.Collections.Generic.List<Renderer>();
         foreach (Renderer renderer in root.GetComponentsInChildren<Renderer>(true))
         {
-            if (renderer.gameObject.name.ToLowerInvariant().Contains("wall"))
-                renderers.Add(renderer);
-        }
-        wallRenderers = renderers.ToArray();
-        wallMaterials = new Material[wallRenderers.Length];
-        for (int i = 0; i < wallRenderers.Length; i++)
-        {
-            Material material = wallRenderers[i].material;
-            wallMaterials[i] = material;
-            // 壁ごとに面の大きさへ合わせて繰り返す。同じ繰り返しを長い壁へ当てると模様が横へ伸びる。
-            Vector3 bounds = wallRenderers[i].bounds.size;
+            if (!renderer.gameObject.name.ToLowerInvariant().Contains("wall")) continue;
+            Material material = renderer.material;
+            Vector3 bounds = renderer.bounds.size;
             float length = Mathf.Max(bounds.x, bounds.z);
             float height = Mathf.Max(bounds.y, 0.5f);
             material.mainTextureScale = new Vector2(Mathf.Max(1f, length / 4.5f), Mathf.Max(1f, height / 4.5f));
-            if (material.HasProperty("_Surface")) material.SetFloat("_Surface", 1f);
-            if (material.HasProperty("_Blend")) material.SetFloat("_Blend", 0f);
-            if (material.HasProperty("_SrcBlend")) material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
-            if (material.HasProperty("_DstBlend")) material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            if (material.HasProperty("_ZWrite")) material.SetFloat("_ZWrite", 0f);
-            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            if (material.HasProperty("_Surface")) material.SetFloat("_Surface", 0f);
+            if (material.HasProperty("_ZWrite")) material.SetFloat("_ZWrite", 1f);
+            material.DisableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Geometry;
+            string prop = material.HasProperty("_BaseColor") ? "_BaseColor" : "_Color";
+            Color color = material.GetColor(prop);
+            color.a = 1f;
+            material.SetColor(prop, color);
+            if (material.HasProperty("_Color")) material.SetColor("_Color", color);
         }
     }
 }
