@@ -208,6 +208,9 @@ public static class GameTuning
     public const float GoalVolume = 0.85f;
     // 振りジャンプの音量。完了音より控えめに置く。
     public const float JumpShakeVolume = 0.4f;
+    // BGM の音量。発表で説明しながら遊ぶ場面でも声と効果音の邪魔にならないよう、
+    // 回転音 (実効 0.175) より下の小さめに置く (2026-12-17)。
+    public const float BgmVolume = 0.12f;
     // 生成トーン: 回転中の音・要素完了の手応え・ネジ完了の成功音。
     public const float SpinToneFrequency = 220f;
     public const float SpinToneDuration = 0.11f;
