@@ -34,7 +34,9 @@ public sealed partial class KairoGame
         jumpShakeClip = Resources.Load<AudioClip>("Audio/JumpShake");
         // 場面の効果音 (2026-12-17 追加)。音源は Kenney の CC0 パックから:
         // Pickup=interface/pluck_001、Place=interface/drop_001、DoorOpen=interface/open_001、
-        // Wake=digital/pepSound1、GuidanceMatch=interface/tick_001、
+        // Wake=jingles/Pizzicato jingles/jingles_PIZZI10 (2026-12-17 差し替え。
+        // 電子音の pepSound1 から、ピチカートの柔らかい上昇音へ)、
+        // GuidanceMatch=interface/tick_001、
         // Footstep=impact/footstep_carpet_000 (タイトル開始音は TitleController 側)。
         pickupClip = Resources.Load<AudioClip>("Audio/Pickup");
         placeClip = Resources.Load<AudioClip>("Audio/Place");
