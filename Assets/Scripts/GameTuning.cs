@@ -211,6 +211,16 @@ public static class GameTuning
     // BGM の音量。発表で説明しながら遊ぶ場面でも声と効果音の邪魔にならないよう、
     // 回転音 (実効 0.175) より下の小さめに置く (2026-12-17)。
     public const float BgmVolume = 0.12f;
+    // 場面の効果音 (2026-12-17 追加)。BGM (0.12) より上、完了音 (0.55〜0.85) より下に置く。
+    // 音源は Kenney の CC0 パック (interface / impact / digital) から選んだ分。
+    public const float PickupVolume = 0.3f;
+    public const float PlaceVolume = 0.3f;
+    public const float DoorOpenVolume = 0.35f;
+    public const float WakeVolume = 0.3f;
+    public const float GuidanceMatchVolume = 0.25f;
+    // 足音は歩く間ずっと鳴るため、かなり控えめに置く。
+    public const float FootstepVolume = 0.1f;
+    public const float TitleStartVolume = 0.4f;
     // 生成トーン: 回転中の音・要素完了の手応え・ネジ完了の成功音。
     public const float SpinToneFrequency = 220f;
     public const float SpinToneDuration = 0.11f;

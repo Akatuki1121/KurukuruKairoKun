@@ -32,8 +32,22 @@ public sealed partial class KairoGame
         screwCompleteClip = Resources.Load<AudioClip>("Audio/ScrewComplete_C");
         goalClip = Resources.Load<AudioClip>("Audio/Goal_F");
         jumpShakeClip = Resources.Load<AudioClip>("Audio/JumpShake");
-        if (elementCompleteClip == null || screwCompleteClip == null || goalClip == null || jumpShakeClip == null)
+        // 場面の効果音 (2026-12-17 追加)。音源は Kenney の CC0 パックから:
+        // Pickup=interface/pluck_001、Place=interface/drop_001、DoorOpen=interface/open_001、
+        // Wake=digital/pepSound1、GuidanceMatch=interface/tick_001、
+        // Footstep=impact/footstep_carpet_000 (タイトル開始音は TitleController 側)。
+        pickupClip = Resources.Load<AudioClip>("Audio/Pickup");
+        placeClip = Resources.Load<AudioClip>("Audio/Place");
+        doorOpenClip = Resources.Load<AudioClip>("Audio/DoorOpen");
+        wakeClip = Resources.Load<AudioClip>("Audio/Wake");
+        guidanceMatchClip = Resources.Load<AudioClip>("Audio/GuidanceMatch");
+        footstepClip = Resources.Load<AudioClip>("Audio/Footstep");
+        if (elementCompleteClip == null || screwCompleteClip == null || goalClip == null || jumpShakeClip == null ||
+            pickupClip == null || placeClip == null || doorOpenClip == null || wakeClip == null ||
+            guidanceMatchClip == null || footstepClip == null)
             Debug.LogWarning("効果音のクリップが読み込めていません (Assets/Resources/Audio)。");
+        else
+            Debug.Log("効果音: 場面の音 6件 (Pickup/Place/DoorOpen/Wake/GuidanceMatch/Footstep) を読み込み");
     }
 
     // 完了の合図 (P / C / F) に対応する音を Unity 側で鳴らす。
@@ -59,6 +73,47 @@ public sealed partial class KairoGame
         if (seAudioSource == null || jumpShakeClip == null) return;
         seAudioSource.PlayOneShot(jumpShakeClip, GameTuning.JumpShakeVolume);
         Debug.Log($"効果音: ジャンプ ({jumpShakeClip.name}) を再生");
+    }
+
+    // 場面の効果音の共通の鳴らし方。完了音と同じ受け口で重ねて鳴らす。
+    private void PlaySe(AudioClip clip, float volume, string label)
+    {
+        if (seAudioSource == null || clip == null) return;
+        seAudioSource.PlayOneShot(clip, volume);
+        Debug.Log($"効果音: {label} ({clip.name}) を再生");
+    }
+
+    private void PlayPickupSound() => PlaySe(pickupClip, GameTuning.PickupVolume, "持ち上げ");
+    private void PlayPlaceSound() => PlaySe(placeClip, GameTuning.PlaceVolume, "置く");
+
+    // 扉が上がり始めた合図。ネジごとに1回だけ鳴らす (呼び出し側で印を持つ)。
+    private void PlayDoorOpenSound() => PlaySe(doorOpenClip, GameTuning.DoorOpenVolume, "扉が開く");
+
+    // 目覚めた合図。揺れが続いて目覚め直しが重なっても鳴り続けないよう間引く。
+    private void PlayWakeSound()
+    {
+        if (Time.time - lastWakeSoundTime < 3f) return;
+        lastWakeSoundTime = Time.time;
+        PlaySe(wakeClip, GameTuning.WakeVolume, "目覚める");
+    }
+
+    // 指示に合った手応え。合っている間ずっとではなく、合った瞬間にだけ鳴らす。
+    private void PlayGuidanceMatchSound()
+    {
+        if (Time.time - lastGuidanceMatchSoundTime < 0.6f) return;
+        lastGuidanceMatchSoundTime = Time.time;
+        PlaySe(guidanceMatchClip, GameTuning.GuidanceMatchVolume, "指示に合った");
+    }
+
+    // 足音。歩行クリップの OnFootstep から呼ばれる。止まっている間と、
+    // 短い間隔で重なる分は鳴らさない。
+    private void PlayFootstepSound()
+    {
+        if (carrySpeedRatio <= 0.05f) return;
+        if (Time.time - lastFootstepSoundTime < 0.2f) return;
+        lastFootstepSoundTime = Time.time;
+        if (seAudioSource == null || footstepClip == null) return;
+        seAudioSource.PlayOneShot(footstepClip, GameTuning.FootstepVolume);
     }
 
     // カメラは原ゼミちゃんの動きに少しだけついていく。

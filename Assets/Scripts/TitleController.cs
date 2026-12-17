@@ -70,9 +70,33 @@ public sealed class TitleController : MonoBehaviour
         CarryArmPose.Apply(haraAnimator, hara, 1f);
     }
 
+    private bool startRequested;
+
     public void RequestStart()
     {
+        if (startRequested) return;
+        startRequested = true;
+        PlayTitleStartSound();
         SceneManager.LoadScene("MainScene");
+    }
+
+    // 開始の合図。シーン遷移で途切れないよう、常駐の受け口で鳴らしてから移る。
+    // 音源は Kenney の CC0 パック interface/confirmation_002 (2026-12-17 追加)。
+    private static void PlayTitleStartSound()
+    {
+        AudioClip clip = Resources.Load<AudioClip>("Audio/TitleStart");
+        if (clip == null)
+        {
+            Debug.LogWarning("タイトル開始音のクリップが読み込めていません (Assets/Resources/Audio/TitleStart)。");
+            return;
+        }
+        var host = new GameObject("TitleStartSound");
+        DontDestroyOnLoad(host);
+        AudioSource source = host.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.PlayOneShot(clip, GameTuning.TitleStartVolume);
+        Debug.Log($"効果音: タイトル開始 ({clip.name}) を再生");
+        Object.Destroy(host, clip.length + 0.1f);
     }
 
     // 文字が背景に沈まないよう、半透明の白い帯を文字の後ろへ置く (2026-12-13 本人指摘)。

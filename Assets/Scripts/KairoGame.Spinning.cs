@@ -21,6 +21,7 @@ public sealed partial class KairoGame
         guidanceIndex = 0;
         guidanceTimer = 0f;
         guidanceMatching = false;
+        doorOpenSoundPlayed = false;
         // 先行分だけで最初の要素が完了の範囲に達する場合は、その要素は完了した状態で始める。
         // 指示式 (1 台目) は要素の区切りが無いため、この寄せは金庫式だけに当てる。
         if (nodeIndex != 0) CompleteCarriedSteps();
@@ -78,6 +79,12 @@ public sealed partial class KairoGame
         Transform door = doors[nodeIndex];
         Vector3 doorBase = doorBasePositions[nodeIndex];
         door.position = new Vector3(doorBase.x, doorBase.y + ratio * GameTuning.DoorOpenHeight, doorBase.z);
+        // 扉が上がり始めた合図はネジごとに1回だけ。完了音 (C) とは重ねない。
+        if (phase == Phase.Spinning && ratio >= 0.03f && !doorOpenSoundPlayed)
+        {
+            doorOpenSoundPlayed = true;
+            PlayDoorOpenSound();
+        }
     }
 
     private void UpdateSpinning(ControllerState input, float deltaTime)
@@ -146,7 +153,9 @@ public sealed partial class KairoGame
             guidanceIndex = (guidanceIndex + 1) % GameTuning.GuidancePattern.Length;
         }
 
+        bool wasMatching = guidanceMatching;
         guidanceMatching = GuidanceMatches(input);
+        if (guidanceMatching && !wasMatching) PlayGuidanceMatchSound();
         if (guidanceMatching)
         {
             float total = GameTuning.NodeTotalDegrees(nodeIndex);

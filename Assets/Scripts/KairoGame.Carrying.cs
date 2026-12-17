@@ -55,6 +55,7 @@ public sealed partial class KairoGame
         hara.rotation = pickupStartHaraRotation;
 
         phase = Phase.Carrying;
+        PlayPickupSound();
         if (goalOpen) SetInstruction("ゴールの LED まで運ぼう");
         else SetCarryingInstruction();
     }
@@ -101,6 +102,7 @@ public sealed partial class KairoGame
         hara.position = haraTarget;
         hara.rotation = placeStartHaraRotation;
         ball.position = dockTarget;
+        PlayPlaceSound();
         BeginSpinning();
     }
 

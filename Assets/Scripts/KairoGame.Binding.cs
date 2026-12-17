@@ -17,8 +17,11 @@ public sealed partial class KairoGame
         {
             haraAnimator = hara.GetComponent<Animator>();
             // 歩行クリップの OnFootstep イベントの受け口 (警告と停止の防止)。
-            if (hara.GetComponent<FootstepEventReceiver>() == null)
-                hara.gameObject.AddComponent<FootstepEventReceiver>();
+            // 本編では足音もここから鳴らす (タイトル側は受け口だけで無音)。
+            FootstepEventReceiver footstepReceiver = hara.GetComponent<FootstepEventReceiver>();
+            if (footstepReceiver == null)
+                footstepReceiver = hara.gameObject.AddComponent<FootstepEventReceiver>();
+            footstepReceiver.FootstepCallback = PlayFootstepSound;
         }
         ball = FindChild(root, "かいろくん");
         if (hara == null || ball == null) { Debug.LogError("束ね失敗: 原ゼミちゃん / かいろくん が見つかりません"); return false; }

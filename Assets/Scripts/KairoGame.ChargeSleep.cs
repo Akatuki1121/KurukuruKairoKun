@@ -53,6 +53,9 @@ public sealed partial class KairoGame
             sleepDepth = Mathf.Max(0f, sleepDepth - GameTuning.SleepTimeDecayRate * deltaTime);
         // 眠りが尽きて目覚めても、止められることはなく、帯電がこぼれることもない。
         if (sleepDepth <= GameTuning.SleepWakeThreshold)
+        {
             awake = true;
+            PlayWakeSound();
+        }
     }
 }

@@ -62,6 +62,17 @@ public sealed partial class KairoGame : MonoBehaviour
     private AudioClip screwCompleteClip;
     private AudioClip goalClip;
     private AudioClip jumpShakeClip;
+    private AudioClip pickupClip;
+    private AudioClip placeClip;
+    private AudioClip doorOpenClip;
+    private AudioClip wakeClip;
+    private AudioClip guidanceMatchClip;
+    private AudioClip footstepClip;
+    // 同じ音が短時間に重なって鳴り続けないための間引き (最後に鳴らした時刻)。
+    private float lastFootstepSoundTime = -10f;
+    private float lastWakeSoundTime = -10f;
+    private float lastGuidanceMatchSoundTime = -10f;
+    private bool doorOpenSoundPlayed;
     private Phase phase = Phase.Title;
     private float titleStartRotationDegrees;
     private float finishedAt;
