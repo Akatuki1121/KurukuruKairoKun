@@ -122,8 +122,59 @@ def cross_prism(name, half_len, half_w_top, half_w_bot, z_top, thickness):
     bpy.context.collection.objects.link(obj)
     return obj
 
-groove = cross_prism("ScrewGroove", 0.235, 0.090, 0.062, 1.508, 0.05)
-shade(groove)
+# Cross recess: actually carve a tapered cross into the head top with a
+# boolean difference, so it reads as one continuous recess, then tag the
+# recess faces with the second material.
+def cross_cutter(name, half_len, half_w_top, half_w_bot, z_bot, z_top):
+    def outline(hw):
+        L = half_len
+        return [(L, hw), (hw, hw), (hw, L), (-hw, L), (-hw, hw), (-L, hw),
+                (-L, -hw), (-hw, -hw), (-hw, -L), (hw, -L), (hw, -hw), (L, -hw)]
+    bot = [(x, y, z_bot) for x, y in outline(half_w_bot)]
+    top = [(x, y, z_top) for x, y in outline(half_w_top)]
+    verts = bot + top
+    faces = [tuple(range(11, -1, -1)), tuple(range(12, 24))]
+    for i in range(12):
+        j = (i + 1) % 12
+        faces.append((i, j, 12 + j, 12 + i))
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts, [], faces)
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    return obj
+
+cutter = cross_cutter("CrossCutter", 0.235, 0.085, 0.055, 1.425, 1.620)
+bpy.context.view_layer.objects.active = screw
+mod = screw.modifiers.new("CrossRecess", 'BOOLEAN')
+mod.operation = 'DIFFERENCE'
+mod.solver = 'EXACT'
+mod.object = cutter
+screw.select_set(True)
+bpy.ops.object.modifier_apply(modifier=mod.name)
+screw.select_set(False)
+bpy.data.objects.remove(cutter, do_unlink=True)
+fix_normals(screw)
+shade(screw)
+
+def add_material(obj, name, color, metallic, roughness):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Base Color"].default_value = (*color, 1.0)
+    bsdf.inputs["Metallic"].default_value = metallic
+    bsdf.inputs["Roughness"].default_value = roughness
+    obj.data.materials.append(mat)
+    return len(obj.data.materials) - 1
+
+screw_metal = add_material(screw, "ScrewMetal", (0.95, 0.65, 0.25), 0.85, 0.38)
+screw_recess = add_material(screw, "ScrewRecess", (0.30, 0.19, 0.10), 0.60, 0.55)
+for poly in screw.data.polygons:
+    c = poly.center
+    # recess walls and floor: inside the cross footprint, below the crown
+    t = max(0.0, min(1.0, (c.z - 1.425) / 0.10))
+    hw = 0.055 + (0.085 - 0.055) * t + 0.012
+    in_cross = (abs(c.x) <= 0.245 and abs(c.y) <= hw) or (abs(c.y) <= 0.245 and abs(c.x) <= hw)
+    poly.material_index = screw_recess if (in_cross and 1.40 < c.z < 1.505) else screw_metal
 
 # ---------- Insert nut (brass, diamond knurl + circumferential groove) ----------
 insert_profile = [
@@ -157,7 +208,22 @@ insert.name = "InsertNut"
 fix_normals(insert)
 shade(insert)
 
-for obj in (screw, groove, insert):
+add_material(insert, "BrassInsert", (0.85, 0.58, 0.28), 0.85, 0.42)
+
+def smart_uv(obj):
+    bpy.ops.object.select_all(action='DESELECT')
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=0.003)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    obj.select_set(False)
+
+smart_uv(screw)
+smart_uv(insert)
+
+for obj in (screw, insert):
     print(obj.name, "verts", len(obj.data.vertices),
           "dims", tuple(round(d, 3) for d in obj.dimensions))
 
@@ -169,10 +235,11 @@ def export_obj(obj, filename):
     bpy.context.view_layer.objects.active = obj
     bpy.ops.wm.obj_export(filepath=os.path.join(OUT, filename),
                           export_selected_objects=True,
-                          export_materials=False,
+                          export_materials=True,
+                          export_uv=True,
+                          export_normals=True,
                           up_axis='Y', forward_axis='NEGATIVE_Z')
 
 export_obj(screw, "ScrewBody.obj")
-export_obj(groove, "ScrewGroove.obj")
 export_obj(insert, "InsertNut.obj")
 print("EXPORTED to", OUT)
