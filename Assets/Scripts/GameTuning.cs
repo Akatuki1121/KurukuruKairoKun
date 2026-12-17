@@ -103,8 +103,8 @@ public static class GameTuning
     public const float SliderImpactHalfZ = 1.0f;
     public static readonly Vector4[] RoughnessAreas =
     {
-        // 近道の途中にある短い予告区間。部屋2に近い側にだけ置く。
-        new Vector4(-3.2f, -1.2f, 0.65f, 0.65f),
+        // 通路A横の途中にある短い予告区間。部屋2に近い側にだけ置く。
+        new Vector4(-3.2f, -2.9f, 0.65f, 0.65f),
         // 通路B中央の本番区間 (仮置き)。通路B後半の歩行幅いっぱいに置き、まっすぐ抜けると必ず通る。
         new Vector4(11.4f, -0.7f, 1.6f, 1.0f)
     };
@@ -264,21 +264,20 @@ public static class GameTuning
     public static readonly float[] NodeMaxScrewRise = { 1.65f, 2.1f, 1.65f };
     public static readonly float[] ArrivalSide = { 1f, 1f, 1f };
     // 舞台は回路図の形: 部品 (ネジ部屋) を配線 (通路) でつなぐ。
-    // 歩ける範囲は、部屋 4 つ (3 部屋とゴールの小部屋) と配線の矩形。
-    // 並び: 0-3 部屋1・部屋2・部屋3・ゴール小部屋、4 通路A (ドア1から斜め道の合流まで)、
-    // 5-6 通路B前半・後半、7 通路C (部屋3とゴールの小部屋の間)、8-10 通路Bの迂回路 (南の連絡・東の脚・北の連絡)、
-    // 11-12 通路Aから部屋2へ斜めに入る道、13 ドア2から通路Bへ斜めに入る道。
-    // 斜め道は運搬距離を短くするための分で、回す時間が全体の主役になるよう寄せた
-    // (2026-12-16 本人の希望「経路自体を短くする案で」)。2026-12-17 に本人の判断で
-    // 斜め道を正規ルートとし、旧ルート (通路Aの南回り) は歩行範囲から外して壁で閉じた。
+    // 歩ける範囲は、部屋 4 つ (3 部屋とゴールの小部屋) と通路の矩形。
+    // 並び: 0-3 部屋1・部屋2・部屋3・ゴール小部屋、4-5 通路Aの縦・横、
+    // 6-7 通路Bの横・縦、8 通路C (部屋3とゴールの小部屋の間)。
+    // 通路は斜めの切り取りではなく、壁に沿って直角に曲がる形で部屋同士を結ぶ
+    // (2026-12-17 本人の指示「通路繋ぎ直してよ」で、斜め道と通路Bの迂回路をやめて
+    // 繋ぎ直した)。通路Aは扉1から南へ下り、東へ曲がって部屋2の西の入口へ入る。
+    // 通路Bは扉2から東へ進み、北へ曲がって部屋3の南の入口へ入る。
     // InsideWalkArea は各矩形を四方 0.3 ずつ狭めて判定するため、端が接するだけの矩形同士は
     // 0.6 の隙間ができて通れなくなる。通路側の矩形は部屋側へ 0.7 だけ食い込ませてあり、
     // 狭めた後も 0.1 重なる (2026-11-27 の検証で、食い込ませ前は部屋1を出られなかった)。
-    // 近道の矩形は、ドアの開閉を迂回できないよう部屋側の矩形とは重ねていない。
-    public static readonly float[] WalkAreaX = { -11.5f, 3.4f, 12.2f, 17.1f, -8f, 9.15f, 11.4f, 16.2f, 12.55f, 14.05f, 12.55f, -4.9f, -1.6f, 9.0f };
-    public static readonly float[] WalkAreaZ = { 4.8f, -5.4f, 5.6f, 5.6f, -0.2f, -3.4f, -0.35f, 5.6f, -2.45f, -0.6f, 1.15f, -0.2f, -1.4f, -2.2f };
-    public static readonly float[] WalkAreaHalfX = { 4.5f, 4.2f, 4f, 0.9f, 1.6f, 2.25f, 1.6f, 0.7f, 2.45f, 0.95f, 2.45f, 2.5f, 2.4f, 1.8f };
-    public static readonly float[] WalkAreaHalfZ = { 4f, 3.8f, 3.6f, 1.3f, 1.7f, 1.6f, 3.05f, 1.3f, 0.65f, 2.5f, 0.75f, 1.7f, 1.9f, 1.6f };
+    public static readonly float[] WalkAreaX = { -11.5f, 3.4f, 12.2f, 17.1f, -8f, -4.4f, 9.95f, 11.4f, 16.2f };
+    public static readonly float[] WalkAreaZ = { 4.8f, -5.4f, 5.6f, 5.6f, -1.35f, -2.9f, -3.4f, -0.35f, 5.6f };
+    public static readonly float[] WalkAreaHalfX = { 4.5f, 4.2f, 4f, 0.9f, 1.3f, 4.3f, 3.05f, 1.6f, 0.7f };
+    public static readonly float[] WalkAreaHalfZ = { 4f, 3.8f, 3.6f, 1.3f, 2.85f, 1.3f, 1.6f, 3.05f, 1.3f };
     // ドア (各部屋の出口)。中心と、抜ける向き (ドアはその向きを塞ぐ)。
     // 当たり判定: 原ゼミちゃんの体の半径、ドアの厚みと幅の半分。
     public const float CharacterRadius = 0.38f;
