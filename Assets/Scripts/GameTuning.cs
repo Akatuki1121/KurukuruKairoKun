@@ -239,15 +239,19 @@ public static class GameTuning
     public const float CameraMinX = -13.5f;
     public const float CameraMaxX = 13.5f;
     public const float CameraFollowZFactor = 0.88f;
-    public const float CameraZOffset = -7.8f;
+    public const float CameraZOffset = -8.2f;
     public const float CameraMinZ = -13.0f;
     public const float CameraMaxZ = -4.6f;
     // 運搬の加速度 (10/秒) よりは緩やかに、追随の遅れが目立たない所まで上げた値。
     public const float CameraFollowResponse = 4.5f;
     // 2人が主役に見えるよう、カメラは低く寄せて画角も狭める (2026-12-13 本人指摘)。
     // 回転と揺れは入れないまま、距離と画角だけで大きく見せる。
-    public const float CameraHeight = 6.0f;
-    public const float CameraFieldOfView = 31f;
+    // ネジの軸の下側が見えるよう、さらに低くして少し引いた (2026-12-17 本人指摘)。
+    public const float CameraHeight = 4.0f;
+    public const float CameraFieldOfView = 32f;
+    // 置く・回す場面では、視点をドックとネジの中点へこの割合だけ寄せて、
+    // ネジが画面の端へ逃げないようにする。
+    public const float SpinCameraFocusBlend = 0.45f;
     // カメラの先読み: 進んでいる先を少しだけ早く映して、追随の遅れを目立たなくする。
     public const float CameraLookAheadTime = 0.3f;
     // 回路とドアの色: つながった回路の色、ゴール時のドアの光。

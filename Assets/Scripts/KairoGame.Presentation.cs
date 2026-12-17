@@ -123,8 +123,17 @@ public sealed partial class KairoGame
     {
         if (cameraTransform == null || hara == null) return;
         Vector3 position = cameraTransform.position;
-        float targetX = Mathf.Clamp((hara.position.x + carryVelocity.x * GameTuning.CameraLookAheadTime) * GameTuning.CameraFollowXFactor, GameTuning.CameraMinX, GameTuning.CameraMaxX);
-        float targetZ = Mathf.Clamp((hara.position.z + carryVelocity.z * GameTuning.CameraLookAheadTime) * GameTuning.CameraFollowZFactor + GameTuning.CameraZOffset, GameTuning.CameraMinZ, GameTuning.CameraMaxZ);
+        // 置く・回す場面はドックとネジも主役なので、視点をそちらへ寄せる。
+        Vector3 focus = hara.position;
+        if ((phase == Phase.Placing || phase == Phase.Spinning)
+            && screws != null && docks != null
+            && screws[nodeIndex] != null && docks[nodeIndex] != null)
+        {
+            Vector3 screwFocus = (screws[nodeIndex].position + docks[nodeIndex].position) * 0.5f;
+            focus = Vector3.Lerp(focus, screwFocus, GameTuning.SpinCameraFocusBlend);
+        }
+        float targetX = Mathf.Clamp((focus.x + carryVelocity.x * GameTuning.CameraLookAheadTime) * GameTuning.CameraFollowXFactor, GameTuning.CameraMinX, GameTuning.CameraMaxX);
+        float targetZ = Mathf.Clamp((focus.z + carryVelocity.z * GameTuning.CameraLookAheadTime) * GameTuning.CameraFollowZFactor + GameTuning.CameraZOffset, GameTuning.CameraMinZ, GameTuning.CameraMaxZ);
         float blend = 1f - Mathf.Exp(-GameTuning.CameraFollowResponse * deltaTime);
         position.x = Mathf.Lerp(position.x, targetX, blend);
         position.z = Mathf.Lerp(position.z, targetZ, blend);
