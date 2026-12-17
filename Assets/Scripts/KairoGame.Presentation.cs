@@ -125,15 +125,26 @@ public sealed partial class KairoGame
         Vector3 position = cameraTransform.position;
         // 置く・回す場面はドックとネジも主役なので、視点をそちらへ寄せる。
         Vector3 focus = hara.position;
-        if ((phase == Phase.Placing || phase == Phase.Spinning)
+        bool spinScene = (phase == Phase.Placing || phase == Phase.Spinning)
             && screws != null && docks != null
-            && screws[nodeIndex] != null && docks[nodeIndex] != null)
+            && screws[nodeIndex] != null && docks[nodeIndex] != null;
+        float targetX;
+        float targetZ;
+        if (spinScene)
         {
+            // 置く・回す場面は、ドックとネジの中点を画面の真ん中に置く。
+            // 端へ寄ると遠近でネジが傾いて曲がって見える (2026-12-17 本人指摘)。
+            // 追尾の倍率も掛けず、ネジとドックが左右対称に収まる位置へ寄せる。
             Vector3 screwFocus = (screws[nodeIndex].position + docks[nodeIndex].position) * 0.5f;
             focus = Vector3.Lerp(focus, screwFocus, GameTuning.SpinCameraFocusBlend);
+            targetX = Mathf.Clamp(focus.x, GameTuning.CameraMinX, GameTuning.CameraMaxX);
+            targetZ = Mathf.Clamp(focus.z + GameTuning.CameraZOffset, GameTuning.CameraMinZ, GameTuning.CameraMaxZ);
         }
-        float targetX = Mathf.Clamp((focus.x + carryVelocity.x * GameTuning.CameraLookAheadTime) * GameTuning.CameraFollowXFactor, GameTuning.CameraMinX, GameTuning.CameraMaxX);
-        float targetZ = Mathf.Clamp((focus.z + carryVelocity.z * GameTuning.CameraLookAheadTime) * GameTuning.CameraFollowZFactor + GameTuning.CameraZOffset, GameTuning.CameraMinZ, GameTuning.CameraMaxZ);
+        else
+        {
+            targetX = Mathf.Clamp((focus.x + carryVelocity.x * GameTuning.CameraLookAheadTime) * GameTuning.CameraFollowXFactor, GameTuning.CameraMinX, GameTuning.CameraMaxX);
+            targetZ = Mathf.Clamp((focus.z + carryVelocity.z * GameTuning.CameraLookAheadTime) * GameTuning.CameraFollowZFactor + GameTuning.CameraZOffset, GameTuning.CameraMinZ, GameTuning.CameraMaxZ);
+        }
         float blend = 1f - Mathf.Exp(-GameTuning.CameraFollowResponse * deltaTime);
         position.x = Mathf.Lerp(position.x, targetX, blend);
         position.z = Mathf.Lerp(position.z, targetZ, blend);

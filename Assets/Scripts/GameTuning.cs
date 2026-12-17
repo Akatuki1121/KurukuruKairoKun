@@ -239,7 +239,7 @@ public static class GameTuning
     public const float CameraMinX = -13.5f;
     public const float CameraMaxX = 13.5f;
     public const float CameraFollowZFactor = 0.88f;
-    public const float CameraZOffset = -7.0f;
+    public const float CameraZOffset = -8.2f;
     public const float CameraMinZ = -13.0f;
     public const float CameraMaxZ = -4.6f;
     // 運搬の加速度 (10/秒) よりは緩やかに、追随の遅れが目立たない所まで上げた値。
@@ -248,12 +248,13 @@ public static class GameTuning
     // 回転と揺れは入れないまま、距離と画角だけで大きく見せる。
     // ネジの軸の下側が見えるよう、さらに低くして少し引いた (2026-12-17 本人指摘)。
     // 壁の半透明はやめ、カメラ側の壁を低くして見通しを確保する (2026-12-17 本人指定)。
-    public const float CameraHeight = 5.2f;
+    public const float CameraHeight = 5.9f;
     public const float CameraPitchDegrees = 27f;
-    public const float CameraFieldOfView = 33f;
+    public const float CameraFieldOfView = 28f;
     // 置く・回す場面では、視点をドックとネジの中点へこの割合だけ寄せて、
-    // ネジが画面の端へ逃げないようにする。
-    public const float SpinCameraFocusBlend = 0.45f;
+    // ネジが画面の端へ逃げないようにする。端では遠近でネジが傾いて見えるため、
+    // 中点へ強く寄せ、画角を狭めて少し引いて遠近の傾き自体も弱める (2026-12-17 本人指摘)。
+    public const float SpinCameraFocusBlend = 1f;
     // カメラの先読み: 進んでいる先を少しだけ早く映して、追随の遅れを目立たなくする。
     public const float CameraLookAheadTime = 0.3f;
     // 回路とドアの色: つながった回路の色、ゴール時のドアの光。
