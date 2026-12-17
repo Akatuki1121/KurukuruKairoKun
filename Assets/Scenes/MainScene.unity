@@ -8189,7 +8189,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
       propertyPath: m_LocalScale.x
-      value: 3.6000333
+      value: 5.8
       objectReference: {fileID: 0}
     - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
       propertyPath: m_LocalScale.y
@@ -8209,7 +8209,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -7.4
+      value: -6.3
       objectReference: {fileID: 0}
     - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
       propertyPath: m_LocalRotation.w
@@ -8260,88 +8260,6 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
   m_PrefabInstance: {fileID: 100005012}
-  m_PrefabAsset: {fileID: 0}
---- !u!1001 &100005033
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 2095500782}
-    m_Modifications:
-    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 0.80000746
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1.9
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 0.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -0.8
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -0.35
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -1.8
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.70710677
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.70710677
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 90
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 100005, guid: beef0000000000000000000000000003, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: eb59e675d0464451b6538f4164ac6325, type: 2}
-    - target: {fileID: 100010, guid: beef0000000000000000000000000003, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: eb59e675d0464451b6538f4164ac6325, type: 2}
-    - target: {fileID: 100014, guid: beef0000000000000000000000000003, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: eb59e675d0464451b6538f4164ac6325, type: 2}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: beef0000000000000000000000000003, type: 3}
---- !u!4 &100005040 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
-  m_PrefabInstance: {fileID: 100005033}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &100005054
 PrefabInstance:
@@ -9162,76 +9080,6 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
   m_PrefabInstance: {fileID: 100005243}
-  m_PrefabAsset: {fileID: 0}
---- !u!1001 &100005264
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 1652856693}
-    m_Modifications:
-    - target: {fileID: 100001, guid: beef000000000000000000000000000c, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef000000000000000000000000000c, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef000000000000000000000000000c, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef000000000000000000000000000c, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -8
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef000000000000000000000000000c, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -0.35
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef000000000000000000000000000c, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -4
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef000000000000000000000000000c, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef000000000000000000000000000c, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef000000000000000000000000000c, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef000000000000000000000000000c, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef000000000000000000000000000c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef000000000000000000000000000c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 100001, guid: beef000000000000000000000000000c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: beef000000000000000000000000000c, type: 3}
---- !u!4 &100005271 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 100001, guid: beef000000000000000000000000000c, type: 3}
-  m_PrefabInstance: {fileID: 100005264}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &100005285
 PrefabInstance:
@@ -17261,6 +17109,88 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
   m_PrefabInstance: {fileID: 679590528}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &679590600
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2095500782}
+    m_Modifications:
+    - target: {fileID: 100000, guid: beef0000000000000000000000000003, type: 3}
+      propertyPath: m_Name
+      value: Enclosure wall A9
+      objectReference: {fileID: 0}
+    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 3.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -8
+      objectReference: {fileID: 0}
+    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.35
+      objectReference: {fileID: 0}
+    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -1.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100005, guid: beef0000000000000000000000000003, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: eb59e675d0464451b6538f4164ac6325, type: 2}
+    - target: {fileID: 100010, guid: beef0000000000000000000000000003, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: eb59e675d0464451b6538f4164ac6325, type: 2}
+    - target: {fileID: 100014, guid: beef0000000000000000000000000003, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: eb59e675d0464451b6538f4164ac6325, type: 2}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: beef0000000000000000000000000003, type: 3}
+--- !u!4 &679590601 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 100001, guid: beef0000000000000000000000000003, type: 3}
+  m_PrefabInstance: {fileID: 679590600}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &691975610
 GameObject:
@@ -25596,7 +25526,6 @@ Transform:
   - {fileID: 100002359}
   - {fileID: 100002387}
   - {fileID: 100002625}
-  - {fileID: 100005271}
   - {fileID: 100005292}
   - {fileID: 100005565}
   - {fileID: 100005586}
@@ -28894,6 +28823,7 @@ Transform:
   - {fileID: 1334585716}
   - {fileID: 1120315008}
   - {fileID: 679590529}
+  - {fileID: 679590601}
   - {fileID: 2107648828}
   - {fileID: 373514389}
   - {fileID: 894168284}
@@ -28916,7 +28846,6 @@ Transform:
   - {fileID: 100004977}
   - {fileID: 100004998}
   - {fileID: 100005019}
-  - {fileID: 100005040}
   - {fileID: 100005061}
   - {fileID: 100005082}
   - {fileID: 100005103}
