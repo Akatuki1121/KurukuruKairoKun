@@ -141,6 +141,22 @@ public sealed partial class KairoGame
             else if (image.name == "SpinBarBG") spinBarRoot = image.gameObject;
             else if (image.name == "SleepBarBG") sleepBarBackground = image.gameObject;
         }
+        // ゲージの棒は絵が無いと fillAmount が見た目へ出ず、常に満タンに見える。
+        // 白い絵を付けて、値の分だけ伸びる形にする。
+        foreach (Image bar in new[] { chargeBar, sleepBar, spinBar })
+        {
+            if (bar == null) continue;
+            if (bar.sprite == null)
+            {
+                var texture = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+                texture.SetPixel(0, 0, Color.white);
+                texture.Apply();
+                bar.sprite = Sprite.Create(texture, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f));
+            }
+            bar.type = Image.Type.Filled;
+            bar.fillMethod = Image.FillMethod.Horizontal;
+            bar.fillOrigin = 0;
+        }
         BuildHudPanelsAndLabels(hud);
         SetSpinBarVisible(false);
         return instruction != null && status != null;
