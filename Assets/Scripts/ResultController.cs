@@ -16,11 +16,18 @@ public sealed class ResultController : MonoBehaviour
     private Vector3 resultBallBasePosition;
     private float endRotationDegrees;
     private bool titleRequested;
+    // リザルトの動き: 題は跳ねて出て小さく上下し、案内はゆっくり明滅する。
+    private RectTransform titleRect;
+    private Vector2 titleBasePosition;
+    private Vector3 titleBaseScale;
+    private TextMeshProUGUI hintLabel;
+    private Color hintBaseColor;
 
     private void Start()
     {
         controllerInput = GetComponent<ControllerInput>();
         ApplyReadablePanels();
+        CacheResultMotionTargets();
         shownAt = Time.time;
         GameObject ball = GameObject.Find("ResultBall");
         if (ball != null)
@@ -33,6 +40,7 @@ public sealed class ResultController : MonoBehaviour
     private void Update()
     {
         UpdateResultBall();
+        UpdateResultMotion();
         if (EscapeMenu.IsOpen) return;
         if (Time.time - shownAt < GameTuning.ResultReturnGuardSeconds) return; // クリア表示を見せる間と、前のシーンの入力の持ち越しを避ける
         ControllerState input = controllerInput != null ? controllerInput.State : default;
@@ -61,6 +69,48 @@ public sealed class ResultController : MonoBehaviour
             float ratio = (t - GameTuning.ResultBallSpinSeconds) / GameTuning.ResultBallHopSeconds;
             float hop = Mathf.Sin(ratio * Mathf.PI) * GameTuning.ResultBallHopHeight;
             resultBall.position = resultBallBasePosition + Vector3.up * hop;
+        }
+    }
+
+    private void CacheResultMotionTargets()
+    {
+        foreach (TextMeshProUGUI label in FindObjectsByType<TextMeshProUGUI>())
+        {
+            if (label.name == "ResultTitle")
+            {
+                titleRect = (RectTransform)label.transform;
+                titleBasePosition = titleRect.anchoredPosition;
+                titleBaseScale = titleRect.localScale;
+            }
+            else if (label.name == "ResultHint")
+            {
+                hintLabel = label;
+                hintBaseColor = label.color;
+            }
+        }
+    }
+
+    private void UpdateResultMotion()
+    {
+        float elapsed = Time.time - shownAt;
+        if (titleRect != null)
+        {
+            // 出た直後は少し跳ねて収まり、その後は小さく上下する。
+            float pop = Mathf.Clamp01(elapsed / 0.45f);
+            float eased = 1f - Mathf.Pow(1f - pop, 3f);
+            float overshoot = Mathf.Sin(pop * Mathf.PI) * 0.08f;
+            titleRect.localScale = titleBaseScale * (0.85f + 0.15f * eased + overshoot);
+            float bob = elapsed > 0.45f ? Mathf.Sin((elapsed - 0.45f) * 2.2f) * 6f : 0f;
+            titleRect.anchoredPosition = titleBasePosition + new Vector2(0f, bob);
+        }
+        if (hintLabel != null)
+        {
+            // 戻れるようになる頃から、案内をゆっくり明滅させて気づける形にする。
+            float fade = Mathf.Clamp01((elapsed - GameTuning.ResultReturnGuardSeconds) / 0.6f);
+            float pulse = 0.65f + 0.35f * Mathf.Sin(elapsed * 2.6f);
+            Color color = hintBaseColor;
+            color.a = hintBaseColor.a * fade * pulse;
+            hintLabel.color = color;
         }
     }
 
