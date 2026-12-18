@@ -273,6 +273,10 @@ public static class GameTuning
     public static readonly Color RoutePulseColor = new Color(0.2122f, 0.6867f, 0.402f); // 明るい緑 #7FD8A8 (リニア値)
     public const float RoutePulseSpeed = 3.2f;
     public const float RoutePulseStrength = 0.6f;
+    // 床の波の光: 次のネジへ向かって光の山が進むよう、部品ごとに
+    // ドックまでの距離で位相をずらす (ラジアン/メートル)。
+    // 開始時は1台目、1台目クリア後は2台目、2台目クリア後は3台目へ波が向かう。
+    public const float RouteWavePhasePerMeter = 1.1f;
     // 現在地マーカーの明滅: 大きさの振れ幅の割合。
     public const float MarkerPulseScale = 0.18f;
     public static readonly Color DoorGoalGlowColor = new Color(0.0137f, 0.1946f, 0.0742f); // 緑 #1F7A4D (リニア値)
