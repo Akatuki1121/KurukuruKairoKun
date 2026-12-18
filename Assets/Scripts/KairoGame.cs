@@ -147,12 +147,11 @@ public sealed partial class KairoGame : MonoBehaviour
         {
             // 開始は、かいろくんを時計回りでも反時計回りでも一回転回した時 (TitleScene と同じ。
             // 2026-12-16 本人の希望)。逆向きに回した分は差し引く。傾き・振りでは
-            // 開始せず、キー・マウスはコントローラーが使えない時の予備として残す。
-            titleStartRotationDegrees += input.RotationDeltaDegrees;
-            bool anyInput = Mathf.Abs(titleStartRotationDegrees) >= GameTuning.TitleStartRotationDegrees ||
-                            (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame) ||
-                            (Mouse.current != null && (Mouse.current.leftButton.wasPressedThisFrame ||
-                                                        Mouse.current.rightButton.wasPressedThisFrame));
+            // 開始せず、予備はEnterキーだけ (Escapeやクリックで誤って始まらない形)。
+            if (!EscapeMenu.IsOpen) titleStartRotationDegrees += input.RotationDeltaDegrees;
+            bool anyInput = !EscapeMenu.IsOpen &&
+                            (Mathf.Abs(titleStartRotationDegrees) >= GameTuning.TitleStartRotationDegrees ||
+                             (Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame));
             if (anyInput)
             {
                 if (titleObject != null) titleObject.SetActive(false);

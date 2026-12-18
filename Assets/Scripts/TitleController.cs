@@ -5,7 +5,8 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 // タイトルシーン。かいろくんを時計回りでも反時計回りでも一回転回したらゲームへ進む
-// (2026-12-16 本人の希望)。傾き・振りでは開始しない。キー・マウスは予備。
+// (2026-12-16 本人の希望)。傾き・振りでは開始しない。予備はEnterキーだけ
+// (Escapeやクリックで誤って始まらない形。2026-12-19 本人の指摘)。
 // このシーン単体で再生しても、そのまま確認できる。
 public sealed class TitleController : MonoBehaviour
 {
@@ -54,13 +55,12 @@ public sealed class TitleController : MonoBehaviour
             titleBall.position = titleBallBasePosition + Vector3.up * bob;
         }
 
+        if (EscapeMenu.IsOpen) return;
         ControllerState input = controllerInput != null ? controllerInput.State : default;
         // 一回転の積み上げ: 逆向きに回した分は差し引く (正味の回転量)。
         startRotationDegrees += input.RotationDeltaDegrees;
         bool rotatedFullTurn = Mathf.Abs(startRotationDegrees) >= GameTuning.TitleStartRotationDegrees;
-        bool fallbackInput = (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame) ||
-                             (Mouse.current != null && (Mouse.current.leftButton.wasPressedThisFrame ||
-                                                         Mouse.current.rightButton.wasPressedThisFrame));
+        bool fallbackInput = Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame;
         if (rotatedFullTurn || fallbackInput) RequestStart();
     }
 

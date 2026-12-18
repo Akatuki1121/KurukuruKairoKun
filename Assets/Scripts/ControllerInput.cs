@@ -74,6 +74,8 @@ public sealed class ControllerInput : MonoBehaviour
 
     private void Awake()
     {
+        // Escape提示はタイトルでも本編でも同じ形で出す。
+        if (GetComponent<EscapeMenu>() == null) gameObject.AddComponent<EscapeMenu>();
         debugInput = new DebugGameInput();
         serialInput = useSerialInput ? new SerialGameInput(portName) : null;
         if (useSerialInput && (serialInput == null || !serialInput.IsAvailable))
@@ -84,8 +86,9 @@ public sealed class ControllerInput : MonoBehaviour
     {
         // シリアルとデバッグ入力は片方だけを選ばず、両方を読んで合成する。
         // コントローラーが繋がっている時でも、キーボードとマウスで操作できる。
-        ControllerState state = debugInput.Read(Time.deltaTime);
-        if (serialInput != null) state = Merge(state, serialInput.Read(Time.deltaTime));
+        // Escape提示で時間を止めている間も回転を読めるよう、実時間で読む。
+        ControllerState state = debugInput.Read(Time.unscaledDeltaTime);
+        if (serialInput != null) state = Merge(state, serialInput.Read(Time.unscaledDeltaTime));
         State = state;
     }
 
