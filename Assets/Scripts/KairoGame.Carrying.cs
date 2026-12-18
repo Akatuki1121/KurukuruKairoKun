@@ -57,7 +57,7 @@ public sealed partial class KairoGame
 
         phase = Phase.Carrying;
         PlayPickupSound();
-        if (goalOpen) SetInstruction("ゴールの LED まで運ぼう");
+        if (goalOpen) SetInstruction("右のゴールまで行こう");
         else SetCarryingInstruction();
     }
 

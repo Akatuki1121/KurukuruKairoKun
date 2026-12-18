@@ -419,7 +419,8 @@ public sealed partial class KairoGame
             material.SetFloat(propertyName, value);
     }
 
-    // 回路がつながっていく: 次に進む先 (未完了で現在のレグ) を明滅させて誘導する。
+    // 回路がつながっていく: 次に進む先 (未完了で現在のレグ) の床を、
+    // 次のネジへ向かう波の光で誘導する。
     // 完了したレグの色 (RouteCompletedColor) には触らない。対象が移ったら、
     // 前のレグは地の色へ戻してから新しいレグを明滅させる。
     // 現在地マーカーも、大きさの明滅で一緒に誘導する (位置は KairoGame 側が毎フレーム置く)。
@@ -451,12 +452,21 @@ public sealed partial class KairoGame
 
         if (pulseLegIndex >= 0)
         {
-            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * GameTuning.RoutePulseSpeed);
-            float blend = pulse * GameTuning.RoutePulseStrength;
+            // 床の波の光: 部品ごとにドックまでの距離で位相をずらし、
+            // 光の山が次のネジへ向かって進む形にする。対象のレグは
+            // 現在のノードなので、開始時は1台目、クリアのたびに次へ移る。
+            Vector3 waveTarget = docks != null && pulseLegIndex < docks.Length && docks[pulseLegIndex] != null
+                ? docks[pulseLegIndex].position
+                : Vector3.zero;
             foreach (Transform part in circuitLegs[pulseLegIndex])
             {
                 Renderer renderer = part.GetComponent<Renderer>();
                 if (renderer == null || !routeBaseColors.TryGetValue(renderer, out Color baseColor)) continue;
+                float distanceToDock = Vector3.Distance(part.position, waveTarget);
+                float pulse = 0.5f + 0.5f * Mathf.Sin(
+                    Time.time * GameTuning.RoutePulseSpeed +
+                    distanceToDock * GameTuning.RouteWavePhasePerMeter);
+                float blend = pulse * GameTuning.RoutePulseStrength;
                 Material material = renderer.material;
                 Color color = Color.Lerp(baseColor, GameTuning.RoutePulseColor, blend);
                 if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
