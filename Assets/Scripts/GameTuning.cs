@@ -76,8 +76,15 @@ public static class GameTuning
 
     // 眠り
     public const float SleepMaximum = 100f;
-    public const float SleepInitialReferenceDegrees = 1080f;
-    public const float SleepLossRate = 20f;
+    // 回し終えたら、ネジの総回転量によらず3か所とも同じ深さで眠る。
+    public const float SleepInitialDepth = 70f;
+    // 揺れで眠りが浅くなる速さ。そっと運べば眠ったまま着けて、
+    // 荒く揺らすと早く目覚める程度に抑える。
+    public const float SleepLossRate = 6f;
+    // 眠ったままドックへ着けた時の帯電ボーナス。1回の運搬で増える量の上限で、
+    // 帯電そのものの上限 (1.0) も超えない。持ち越しはネジ総量の25%まで効くため、
+    // ボーナスだけで先行分が際限なく増えることはない。
+    public const float QuietCarryBonusChargeMax = 0.25f;
     public const float SleepRecoveryRate = 12f;
     public const float SleepWakeThreshold = 0f;
     public const float SleepReentryDepth = 15f;

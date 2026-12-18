@@ -85,6 +85,8 @@ public sealed partial class KairoGame : MonoBehaviour
     private float sleepDepth;
     private bool sleepEnabled;
     private bool awake;
+    // 今の運搬で一度でも目覚めたかどうか。静かな運搬ボーナスの判定に使う。
+    private bool wokeDuringCarry;
     private float shakeIntensity;
     private float flashUntil;
     private float lastPitchUpdate;

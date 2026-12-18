@@ -55,7 +55,22 @@ public sealed partial class KairoGame
         if (sleepDepth <= GameTuning.SleepWakeThreshold)
         {
             awake = true;
+            wokeDuringCarry = true;
             PlayWakeSound();
         }
+    }
+
+    // 眠ったままドックへ着けた時のボーナス。目覚めた運搬では入らず、罰も無い。
+    // 増える量は1回の運搬の上限と帯電の上限の両方で頭打ちにする。
+    private float ApplyQuietCarryBonus()
+    {
+        if (!sleepEnabled || awake || wokeDuringCarry) return 0f;
+        float bonus = Mathf.Min(GameTuning.QuietCarryBonusChargeMax, 1f - charge);
+        if (bonus <= 0f) return 0f;
+        charge = Mathf.Clamp01(charge + bonus);
+        flashUntil = Time.time + GameTuning.BallFlashDuration;
+        PlaySe(pickupClip, GameTuning.PickupVolume, "静かな運搬ボーナス");
+        Debug.Log($"静かな運搬ボーナス: 帯電 +{bonus:0.00} (帯電 {charge:0.00})");
+        return bonus;
     }
 }

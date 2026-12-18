@@ -30,6 +30,7 @@ public sealed partial class KairoGame
 
     private void BeginPickup()
     {
+        wokeDuringCarry = false;
         phase = Phase.PickingUp;
         pickupTimer = 0f;
         pickupStartPosition = ball.position;
@@ -80,7 +81,8 @@ public sealed partial class KairoGame
         placeStartHaraRotation = hara.rotation;
         carryVelocity = Vector3.zero;
         carrySpeedRatio = 0f;
-        SetInstruction("ドックへ置きに行こう");
+        float bonus = ApplyQuietCarryBonus();
+        SetInstruction(bonus > 0f ? "そっと運べた！帯電ボーナス" : "ドックへ置きに行こう");
     }
 
     // 置く遷移: ドックの前まで寄りながら屈んで、球をドックの上へ下ろす。
