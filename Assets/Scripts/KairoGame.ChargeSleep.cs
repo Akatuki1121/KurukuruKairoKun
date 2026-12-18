@@ -3,7 +3,7 @@ using UnityEngine;
 public sealed partial class KairoGame
 {
 
-    // 帯電 (貯金): 抱えている間、少しずつ溜まる。
+    // 元気 (貯金): 抱えている間、少しずつ溜まる。
     // 揺れの打点が一定の間隔 (拍) に合うと速く溜まり、ガタついている間は溜まりが遅くなる。
     // 拍に合わなくても、溜まった分が減ることはない。
     private void UpdateCharge(ControllerState input, float deltaTime)
@@ -51,7 +51,7 @@ public sealed partial class KairoGame
             sleepDepth = Mathf.Max(0f, sleepDepth - currentShake * GameTuning.SleepLossRate * deltaTime);
         if (GameTuning.SleepTimeDecayRate > 0f)
             sleepDepth = Mathf.Max(0f, sleepDepth - GameTuning.SleepTimeDecayRate * deltaTime);
-        // 眠りが尽きて目覚めても、止められることはなく、帯電がこぼれることもない。
+        // 眠りが尽きて目覚めても、止められることはなく、元気がこぼれることもない。
         if (sleepDepth <= GameTuning.SleepWakeThreshold)
         {
             awake = true;
@@ -61,7 +61,7 @@ public sealed partial class KairoGame
     }
 
     // 眠ったままドックへ着けた時のボーナス。目覚めた運搬では入らず、罰も無い。
-    // 増える量は1回の運搬の上限と帯電の上限の両方で頭打ちにする。
+    // 増える量は1回の運搬の上限と元気の上限の両方で頭打ちにする。
     private float ApplyQuietCarryBonus()
     {
         if (!sleepEnabled || awake || wokeDuringCarry) return 0f;
@@ -70,7 +70,7 @@ public sealed partial class KairoGame
         charge = Mathf.Clamp01(charge + bonus);
         flashUntil = Time.time + GameTuning.BallFlashDuration;
         PlaySe(pickupClip, GameTuning.PickupVolume, "静かな運搬ボーナス");
-        Debug.Log($"静かな運搬ボーナス: 帯電 +{bonus:0.00} (帯電 {charge:0.00})");
+        Debug.Log($"静かな運搬ボーナス: 元気 +{bonus:0.00} (元気 {charge:0.00})");
         return bonus;
     }
 }

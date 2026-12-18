@@ -366,7 +366,7 @@ public static class KairoDebugCheck
     }
 
     // 持ち上げ: 置かれた球から離れている間は近づく段階のままで、近くへ来たら
-    // 持ち上げの遷移を経て運搬へ入ること。持ち上げ前は帯電が進まないことも見る。
+    // 持ち上げの遷移を経て運搬へ入ること。持ち上げ前は元気が進まないことも見る。
     private static void CheckPickup()
     {
         SetPhase("Approaching");

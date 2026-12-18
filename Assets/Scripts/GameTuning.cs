@@ -81,8 +81,8 @@ public static class GameTuning
     // 揺れで眠りが浅くなる速さ。そっと運べば眠ったまま着けて、
     // 荒く揺らすと早く目覚める程度に抑える。
     public const float SleepLossRate = 6f;
-    // 眠ったままドックへ着けた時の帯電ボーナス。1回の運搬で増える量の上限で、
-    // 帯電そのものの上限 (1.0) も超えない。持ち越しはネジ総量の25%まで効くため、
+    // 眠ったままドックへ着けた時の元気ボーナス。1回の運搬で増える量の上限で、
+    // 元気そのものの上限 (1.0) も超えない。持ち越しはネジ総量の25%まで効くため、
     // ボーナスだけで先行分が際限なく増えることはない。
     public const float QuietCarryBonusChargeMax = 0.25f;
     public const float SleepRecoveryRate = 12f;
@@ -116,7 +116,7 @@ public static class GameTuning
         new Vector4(11.4f, -0.7f, 1.6f, 1.0f)
     };
 
-    // 帯電の持ち越し: 貯金をネジの進みへ換える割合。
+    // 元気の持ち越し: 貯金をネジの進みへ換える割合。
     public const float ChargeCarryConversion = 0.25f;
     public const float DebugMouseShakePixelsPerSecond = 900f;
     public const float SerialTiltChangeNormalization = 3.0f;
@@ -126,7 +126,7 @@ public static class GameTuning
     // 倒す・戻すの動きには遅れが目立たない所に置く。中立の取り方は変えない。
     public const float SerialTiltSmoothingResponse = 12f;
 
-    // 帯電 (貯金) の溜まり方: 抱えている間の基本の速さと、拍に合った揺れの打点ごとの増え方。
+    // 元気 (貯金) の溜まり方: 抱えている間の基本の速さと、拍に合った揺れの打点ごとの増え方。
     // 打点の間隔が BeatIntervalSeconds の前後 BeatWindowSeconds に収まると、拍に合ったものとして数える。
     public const float ChargeRate = 0.025f;
     public const float BeatIntervalSeconds = 0.8f;

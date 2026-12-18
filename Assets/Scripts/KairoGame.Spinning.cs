@@ -14,7 +14,7 @@ public sealed partial class KairoGame
         carryVelocity = Vector3.zero;
         carrySpeedRatio = 0f;
         float completion = GameTuning.NodeTotalDegrees(nodeIndex);
-        // 貯金の持ち越し: 抱えている間に溜まった帯電の分だけ、最初の要素の積算が進んだ状態で始める。
+        // 貯金の持ち越し: 抱えている間に溜まった元気の分だけ、最初の要素の積算が進んだ状態で始める。
         spinStepIndex = 0;
         spinStepDegrees = completion * charge * GameTuning.ChargeCarryConversion;
         spinStopTimer = 0f;
@@ -36,7 +36,7 @@ public sealed partial class KairoGame
         UpdateSpinInstruction();
     }
 
-    // 帯電の持ち越しで要素が完了の範囲に達していたら、その要素を完了した状態にする。
+    // 元気の持ち越しで要素が完了の範囲に達していたら、その要素を完了した状態にする。
     // 余りは次の要素へは持ち越さない (先行分は、その要素の積算に充てる分まで)。
     private void CompleteCarriedSteps()
     {
@@ -49,8 +49,8 @@ public sealed partial class KairoGame
         }
     }
 
-    // ネジ全体の進捗と帯電を、組み合わせの進み具合から出し直す。
-    // 帯電は進捗率と一致する (完了時に最大)。
+    // ネジ全体の進捗と元気を、組み合わせの進み具合から出し直す。
+    // 元気は進捗率と一致する (完了時に最大)。
     private void RefreshSpinProgress()
     {
         float completion = GameTuning.NodeTotalDegrees(nodeIndex);

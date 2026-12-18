@@ -7,7 +7,7 @@ public sealed partial class KairoGame
 
 
     // 置かれたかいろくんへ近づく段階へ入る。開始時と、各ネジの完了後 (ゴールへ運ぶ前も含む) に通る。
-    // 球は置かれた位置に留まり、帯電と眠りは持ち上げて運び始めるまで進めない。
+    // 球は置かれた位置に留まり、元気と眠りは持ち上げて運び始めるまで進めない。
     private void BeginApproach()
     {
         phase = Phase.Approaching;
@@ -42,7 +42,7 @@ public sealed partial class KairoGame
     }
 
     // 持ち上げる遷移: 球を置かれた位置から抱える位置まで、短い時間でなめらかに上げる。
-    // この間、原ゼミちゃんは止まって待つ。帯電と眠りはまだ進めない。
+    // この間、原ゼミちゃんは止まって待つ。元気と眠りはまだ進めない。
     private void UpdatePickingUp(ControllerState input, float deltaTime)
     {
         UpdateSliderBlock();
@@ -82,11 +82,11 @@ public sealed partial class KairoGame
         carryVelocity = Vector3.zero;
         carrySpeedRatio = 0f;
         float bonus = ApplyQuietCarryBonus();
-        SetInstruction(bonus > 0f ? "そっと運べた！帯電ボーナス" : "ドックへ置きに行こう");
+        SetInstruction(bonus > 0f ? "そっと運べた！元気ボーナス" : "ドックへ置きに行こう");
     }
 
     // 置く遷移: ドックの前まで寄りながら屈んで、球をドックの上へ下ろす。
-    // この間、帯電と眠りは進めない。置き終わったら回す段階へ入る。
+    // この間、元気と眠りは進めない。置き終わったら回す段階へ入る。
     private void UpdatePlacing(ControllerState input, float deltaTime)
     {
         UpdateSliderBlock();
@@ -148,7 +148,7 @@ public sealed partial class KairoGame
         UpdateCharge(input, deltaTime);
         UpdateSleep(input, deltaTime, shakeIntensity);
 
-        // 加速帯は撤去済み (調整値は削除、シーンの金の帯は残置)。粒の調整値は帯電には使わない。
+        // 加速帯は撤去済み (調整値は削除、シーンの金の帯は残置)。粒の調整値は元気には使わない。
 
         if (goalOpen)
         {
@@ -167,7 +167,7 @@ public sealed partial class KairoGame
     }
 
     // 傾きで歩く動きそのもの。運搬中と、置かれた球へ近づく段階で共有する。
-    // carrying が偽の間は、ドック前での減速も、帯電・眠りの更新もしない (球の追従も呼び手側)。
+    // carrying が偽の間は、ドック前での減速も、元気・眠りの更新もしない (球の追従も呼び手側)。
     private Vector3 MoveHara(ControllerState input, float deltaTime, bool carrying)
     {
         UpdateSliderBlock();

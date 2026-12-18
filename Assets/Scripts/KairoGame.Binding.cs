@@ -187,17 +187,17 @@ public sealed partial class KairoGame
         LayoutGauge(hud, "SpinBarBG", spinBar, 44f);
         AddHudPanel(hud, "GaugePanel", new Vector2(0.5f, 0f), new Vector2(0f, 76f), new Vector2(700f, 112f));
         sleepBarLabel = AddGaugeLabel(hud, "SleepBarLabel", "眠り", 108f, GaugeIconKind.Moon, new Color(0.35f, 0.75f, 0.95f, 1f));
-        AddGaugeLabel(hud, "ChargeBarLabel", "帯電", 76f, GaugeIconKind.Bolt, new Color(0.31f, 0.69f, 0.50f, 1f));
+        AddGaugeLabel(hud, "ChargeBarLabel", "元気", 76f, GaugeIconKind.Sun, new Color(0.31f, 0.69f, 0.50f, 1f));
         spinBarLabel = AddGaugeLabel(hud, "SpinBarLabel", "ネジ", 44f, GaugeIconKind.Screw, new Color(0.85f, 0.62f, 0.15f, 1f));
         if (sleepText != null) sleepText.gameObject.SetActive(false);
-        // 色は画面の中の物と結び付ける。眠りは水色、帯電は接点の明滅と同じ緑、ネジは金。
+        // 色は画面の中の物と結び付ける。眠りは水色、元気は接点の明滅と同じ緑、ネジは金。
         if (sleepBar != null) sleepBar.color = new Color(0.35f, 0.75f, 0.95f, 1f);
         if (chargeBar != null) chargeBar.color = new Color(0.31f, 0.69f, 0.50f, 1f);
         if (spinBar != null) spinBar.color = new Color(0.85f, 0.62f, 0.15f, 1f);
         RefreshHudPanels();
     }
 
-    private enum GaugeIconKind { Moon, Bolt, Screw }
+    private enum GaugeIconKind { Moon, Sun, Screw }
 
     private static void LayoutHudText(TextMeshProUGUI label, float top, float fontSize)
     {
@@ -344,7 +344,7 @@ public sealed partial class KairoGame
             bool filled = kind switch
             {
                 GaugeIconKind.Moon => x * x + y * y < 0.72f && (x - 0.38f) * (x - 0.38f) + (y - 0.22f) * (y - 0.22f) > 0.42f,
-                GaugeIconKind.Bolt => Mathf.Abs(x + y * 0.45f) < 0.42f && y > -0.9f && y < 0.9f && !(y < 0f && x > 0.05f) && !(y > 0.1f && x < -0.35f),
+                GaugeIconKind.Sun => x * x + y * y < 0.20f || (x * x + y * y > 0.32f && x * x + y * y < 0.78f && Mathf.Abs(Mathf.Sin(4f * Mathf.Atan2(y, x))) > 0.88f),
                 _ => x * x + y * y < 0.72f && !(Mathf.Abs(x) < 0.13f && Mathf.Abs(y) < 0.58f) && !(Mathf.Abs(y) < 0.13f && Mathf.Abs(x) < 0.58f),
             };
             texture.SetPixel(px, py, filled ? Color.white : Color.clear);

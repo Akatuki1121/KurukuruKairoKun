@@ -265,7 +265,7 @@ public sealed partial class KairoGame
     private void UpdateBallChargeVisual()
     {
         if (ballMaterial == null) return;
-        // 完了直後の閃光の間は、帯電を使い切った後でも満ちた色で光らせる。
+        // 完了直後の閃光の間は、元気を使い切った後でも満ちた色で光らせる。
         bool fullyCharged = charge >= 1f || Time.time < flashUntil;
         Color color = fullyCharged ? GameTuning.BallFullChargeColor : GameTuning.BallChargeColor;
         float emission = GameTuning.BallBaseEmission + charge * GameTuning.BallChargeEmission;
