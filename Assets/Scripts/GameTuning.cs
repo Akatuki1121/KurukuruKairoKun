@@ -299,8 +299,11 @@ public static class GameTuning
         foreach (SpinStep step in NodeCombinations[nodeIndex]) total += step.Degrees;
         return total;
     }
-    // ネジごとの挙動: 上がる高さ
-    public static readonly float[] NodeMaxScrewRise = { 1.65f, 2.1f, 1.65f };
+    // ネジごとの挙動: 上がる高さ。開始時は頭の座面が台座 (インサートナット) の上面に
+    // 着いて止まっている状態 (シーンのネジ位置 y=-0.72、座面は上面 y=0.455 に一致)。
+    // クリア時はネジの根元 (先端 y=-0.30) が台座上面より上へ来る高さまで上がる
+    // (-0.72 + 1.55 - 0.30 = 0.53 で、上面 0.455 より少し上)。浮いて見える高さにはしない。
+    public static readonly float[] NodeMaxScrewRise = { 1.55f, 1.55f, 1.55f };
     public static readonly float[] ArrivalSide = { 1f, 1f, 1f };
     // 舞台は回路図の形: 部品 (ネジ部屋) を配線 (通路) でつなぐ。
     // 歩ける範囲は、部屋 4 つ (3 部屋とゴールの小部屋) と通路の矩形。
