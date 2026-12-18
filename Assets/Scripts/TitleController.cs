@@ -4,7 +4,7 @@ using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// タイトルシーン。かいろくんを左右どちらかへ一回転回したらゲームへ進む
+// タイトルシーン。かいろくんを時計回りでも反時計回りでも一回転回したらゲームへ進む
 // (2026-12-16 本人の希望)。傾き・振りでは開始しない。キー・マウスは予備。
 // このシーン単体で再生しても、そのまま確認できる。
 public sealed class TitleController : MonoBehaviour

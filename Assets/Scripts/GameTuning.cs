@@ -164,7 +164,7 @@ public static class GameTuning
     public const float SpinArcIntensityResponse = 10f;
 
     // 指示式スピン (1 台目): 指示が切り替わる間隔と、「速く」「遅く」の速さの境目 (度/秒)。
-    // 速くは境目以上、遅くは境目以下で、どちらも基本の向き (+1 右回り) が前提。
+    // 速くは境目以上、遅くは境目以下で、どちらも基本の向き (+1 時計回り) が前提。
     // 逆向きは速さを問わない。指示の並びは固定の巡回で、切り替わりが読める形にする。
     public const float GuidanceSwitchSeconds = 4f;
     public const float GuidanceFastMinSpeed = 240f;
@@ -194,7 +194,7 @@ public static class GameTuning
     // シーン遷移の傾き入力: 説明しながらコントローラーを持っている間の誤開始・誤戻りを
     // 避けるため、傾きははっきり倒した時 (スティックの大きさ) だけ遷移に使う (2026-12-16)。
     public const float SceneTransitionTiltMagnitude = 0.6f;
-    // タイトル開始: かいろくんを左右どちらかへ一回転 (正味の回転量) 回したら開始する
+    // タイトル開始: かいろくんを時計回りでも反時計回りでも一回転 (正味の回転量) 回したら開始する
     // (2026-12-16 本人の希望)。傾き・振りでは開始しない。
     public const float TitleStartRotationDegrees = 360f;
     // リザルト表示のガード: クリア表示を見せる間を確保してから、戻る入力を受け付ける (秒)。
@@ -276,11 +276,12 @@ public static class GameTuning
     public static readonly Color DoorGoalGlowColor = new Color(0.0137f, 0.1946f, 0.0742f); // 緑 #1F7A4D (リニア値)
     public static readonly Color BallChargeColor = new Color(0.05f, 0.42f, 0.95f);
     public static readonly Color BallFullChargeColor = new Color(0.35f, 0.9f, 1f);
-    // スピン (金庫式) の組み合わせ: 入力する向き (+1 右回り / -1 左回り) と目標回転量 (度) の並び。
+    // スピン (金庫式) の組み合わせ: 入力する向き (+1 時計回り / -1 反時計回り) と目標回転量 (度) の並び。
     // 金庫式は 2・3 台目が担う (1 台目は指示式)。どの台も逆向きから始まる組み合わせは使わない
     // (2026-12-09 に本人が「逆ネジやだな」と明言)。
-    // 2 台目: 右360 → 左360 → 右180 → 左180。3 台目は組み合わせの長さで段階を付ける:
-    // 右360 → 左360 → 右360 → 左180 → 右180。
+    // 2 台目: 時計回り360 → 反時計回り360 → 時計回り180 → 反時計回り180。
+    // 3 台目は組み合わせの長さで段階を付ける:
+    // 時計回り360 → 反時計回り360 → 時計回り360 → 反時計回り180 → 時計回り180。
     public static readonly SpinStep[][] NodeCombinations =
     {
         new[] { new SpinStep(1, 360f), new SpinStep(-1, 180f), new SpinStep(1, 180f) },

@@ -145,7 +145,7 @@ public sealed partial class KairoGame : MonoBehaviour
         float deltaTime = Time.deltaTime;
         if (phase == Phase.Title)
         {
-            // 開始は、かいろくんを左右どちらかへ一回転回した時 (TitleScene と同じ。
+            // 開始は、かいろくんを時計回りでも反時計回りでも一回転回した時 (TitleScene と同じ。
             // 2026-12-16 本人の希望)。逆向きに回した分は差し引く。傾き・振りでは
             // 開始せず、キー・マウスはコントローラーが使えない時の予備として残す。
             titleStartRotationDegrees += input.RotationDeltaDegrees;

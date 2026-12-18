@@ -173,7 +173,7 @@ public sealed partial class KairoGame
     }
 
     // 今の指示に、直近の入力が合っているか。
-    // 速く・遅くは基本の向き (+1 右回り) と速さの両方、逆向きは向きだけで見る。
+    // 速く・遅くは基本の向き (+1 時計回り) と速さの両方、反時計回りは向きだけで見る。
     private bool GuidanceMatches(ControllerState input)
     {
         if (input.RotationDirection == 0) return false;
@@ -199,9 +199,9 @@ public sealed partial class KairoGame
     {
         switch (guidance)
         {
-            case GuidanceKind.Fast: return "手元のかいろくんをもっと速く回そう";
-            case GuidanceKind.Slow: return "手元のかいろくんをもっとゆっくり回そう";
-            case GuidanceKind.Reverse: return "手元のかいろくんを逆向きに回そう";
+            case GuidanceKind.Fast: return "手元のかいろくんを時計回りにもっと速く回そう";
+            case GuidanceKind.Slow: return "手元のかいろくんを時計回りにもっとゆっくり回そう";
+            case GuidanceKind.Reverse: return "手元のかいろくんを反時計回りに回そう";
             default: return "回そう";
         }
     }
@@ -219,7 +219,7 @@ public sealed partial class KairoGame
     }
 
     // 次に回す向きと残り回数、組み合わせ全体のうち何番目の要素かを、常に見える形にする。
-    // 逆向きに回した時の注意も、ここで出す。
+    // 逆の向きに回した時の注意も、ここで出す。
     private void UpdateSpinInstruction(ControllerState input = default)
     {
         if (nodeIndex == 0)
@@ -235,15 +235,15 @@ public sealed partial class KairoGame
         float remainingRotations = Mathf.Max(0f, step.Degrees - spinStepDegrees) / GameTuning.DegreesPerRotation;
         string prefix;
         if (input.RotationDirection != 0 && input.RotationDirection != step.Direction)
-            prefix = "手元のかいろくんを逆向きに回そう";
+            prefix = $"逆の向きだよ。手元のかいろくんを{DirectionLabel(step.Direction)}に回そう";
         else if (spinStepDegrees >= step.Degrees - GameTuning.SpinStepToleranceDegrees)
             prefix = "止まって決めよう";
         else
             prefix = $"手元のかいろくんを{DirectionLabel(step.Direction)}に回そう";
-        SetInstruction(prefix == "止まって決めよう" || prefix == "手元のかいろくんを逆向きに回そう"
+        SetInstruction(prefix == "止まって決めよう" || prefix.StartsWith("逆の向きだよ")
             ? prefix
             : $"{prefix}。あと {remainingRotations:0.0} 回転");
     }
 
-    private static string DirectionLabel(int direction) => direction > 0 ? "右回り" : "左回り";
+    private static string DirectionLabel(int direction) => direction > 0 ? "時計回り" : "反時計回り";
 }
