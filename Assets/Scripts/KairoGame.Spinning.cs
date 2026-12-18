@@ -237,10 +237,10 @@ public sealed partial class KairoGame
         if (input.RotationDirection != 0 && input.RotationDirection != step.Direction)
             prefix = $"逆の向きだよ。手元のかいろくんを{DirectionLabel(step.Direction)}に回そう";
         else if (spinStepDegrees >= step.Degrees - GameTuning.SpinStepToleranceDegrees)
-            prefix = "止まって決めよう";
+            prefix = "ちょっと回すのを止めてね";
         else
             prefix = $"手元のかいろくんを{DirectionLabel(step.Direction)}に回そう";
-        SetInstruction(prefix == "止まって決めよう" || prefix.StartsWith("逆の向きだよ")
+        SetInstruction(prefix == "ちょっと回すのを止めてね" || prefix.StartsWith("逆の向きだよ")
             ? prefix
             : $"{prefix}。あと {remainingRotations:0.0} 回転");
     }
