@@ -191,7 +191,9 @@ public sealed class SerialGameInput : IGameInput, IDisposable
         // スティックの x は左右 (tiltY 欄)、y は前後 (tiltX 欄) へ割り当てる。
         // 左右の符号は実機の結果が基準: 2026-12-15 の実機確認で
         // 「右に倒したら左へ行った」ため、x は tiltY 欄をそのまま入れる形へ戻した。
-        Vector2 rawTilt = new Vector2(tiltY, tiltX);
+        // 前後の符号も実機の結果が基準: 2026-12-19 の実機確認で
+        // 「移動上下だけ逆」のため、y は tiltX 欄の符号を反転して入れる。
+        Vector2 rawTilt = new Vector2(tiltY, -tiltX);
         if (!hasNeutralTilt)
         {
             neutralTilt = rawTilt;
