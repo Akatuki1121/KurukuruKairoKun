@@ -294,6 +294,8 @@ public sealed partial class KairoGame
             sleepText.text = string.Empty;
             return;
         }
+        // HUD 組み立て時に無効化されたままなので、出す時はオブジェクト自体を有効へ戻す。
+        if (!sleepText.gameObject.activeSelf) sleepText.gameObject.SetActive(true);
         if (awake)
         {
             sleepText.enabled = true;
