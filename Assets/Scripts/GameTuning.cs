@@ -201,6 +201,15 @@ public static class GameTuning
     public const float TitleStartRotationDegrees = 360f;
     // リザルト表示のガード: クリア表示を見せる間を確保してから、戻る入力を受け付ける (秒)。
     public const float ResultReturnGuardSeconds = 2.75f;
+    // リザルト終了: コントローラーのかいろくんを時計回りでも反時計回りでも
+    // 2回転 (正味の回転量) 回したら終了する (2026-12-19 本人の希望)。
+    public const float ResultEndRotationDegrees = 720f;
+    // リザルトのかいろくん: 音無しで、3回転くるくる回る動きと小さく跳ねる
+    // 動きを繰り返す (2026-12-19 本人の希望)。回転は垂直軸。
+    public const float ResultBallSpinDegrees = 1080f;
+    public const float ResultBallSpinSeconds = 2.4f;
+    public const float ResultBallHopSeconds = 0.7f;
+    public const float ResultBallHopHeight = 0.35f;
     // 回転音: 速さで変わるピッチと音量、音の出し直しの間隔。
     public const float SpinSoundBasePitch = 0.7f;
     public const float SpinSoundPitchRange = 1.1f;

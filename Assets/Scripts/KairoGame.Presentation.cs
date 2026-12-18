@@ -392,6 +392,31 @@ public sealed partial class KairoGame
         }
     }
 
+    // 床の波の光: 今進んでいる区間 (開始→1、1クリア→2、2クリア→3、最後はゴール) を
+    // 始点から終点へ波が進む形で光らせる。区間が変わった時だけ素材へ渡す。
+    private void UpdateFloorWave()
+    {
+        if (floorWaveMaterials == null || floorWaveMaterials.Length == 0 || docks == null) return;
+        int segment = goalOpen ? GameTuning.SpinNodeCount : nodeIndex;
+        if (segment == waveSegmentIndex) return;
+        waveSegmentIndex = segment;
+        Vector3 from = segment == 0 ? waveStartPosition : docks[segment - 1].position;
+        Vector3 to = goalOpen
+            ? new Vector3(GameTuning.GoalX, 0f, GameTuning.GoalZ)
+            : docks[segment].position;
+        Vector2 delta = new Vector2(to.x - from.x, to.z - from.z);
+        float length = Mathf.Max(delta.magnitude, 0.001f);
+        Vector2 dir = delta / length;
+        var waveFrom = new Vector4(from.x, from.z, dir.x, dir.y);
+        var waveTo = new Vector4(to.x, to.z, length, 1f / length);
+        foreach (Material material in floorWaveMaterials)
+        {
+            if (material == null) continue;
+            material.SetVector("_WaveFrom", waveFrom);
+            material.SetVector("_WaveTo", waveTo);
+        }
+    }
+
     // ドック下の接点 (Shader Graph 素材) の状態を切り替える。
     // 現在のノードでは _Active で柔らかく明滅し、完了で _Connected の光の輪に変わる。
     // 接点が置かれていないシーンでは何もしない。

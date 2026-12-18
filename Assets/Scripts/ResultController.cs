@@ -4,33 +4,70 @@ using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// リザルトシーン。クリアを示し、ひと押しでタイトルへ戻る。タイム表示はしない。
-// クリア表示を見せる間はガードで確保し、戻る入力は意図のあるもの
-// (しっかり傾ける・振る・Enterキー) に限る。Escapeやクリックでは戻らない。
+// リザルトシーン。クリアを示し、かいろくんが音無しで3回転くるくる回る
+// 動きと小さく跳ねる動きを繰り返す。タイム表示はしない。
+// 終了はコントローラーのかいろくんを2回転させた時 (2026-12-19 本人の希望)。
+// 予備はEnterキーだけにし、クリックや傾き・振りでは終わらない。
 public sealed class ResultController : MonoBehaviour
 {
     private ControllerInput controllerInput;
     private float shownAt;
+    private Transform resultBall;
+    private Vector3 resultBallBasePosition;
+    private float endRotationDegrees;
+    private bool titleRequested;
 
     private void Start()
     {
         controllerInput = GetComponent<ControllerInput>();
         ApplyReadablePanels();
         shownAt = Time.time;
+        GameObject ball = GameObject.Find("ResultBall");
+        if (ball != null)
+        {
+            resultBall = ball.transform;
+            resultBallBasePosition = resultBall.position;
+        }
     }
 
     private void Update()
     {
+        UpdateResultBall();
         if (EscapeMenu.IsOpen) return;
         if (Time.time - shownAt < GameTuning.ResultReturnGuardSeconds) return; // クリア表示を見せる間と、前のシーンの入力の持ち越しを避ける
         ControllerState input = controllerInput != null ? controllerInput.State : default;
-        bool anyInput = input.Tilt.magnitude >= GameTuning.SceneTransitionTiltMagnitude || input.Shaken ||
-                        (Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame);
-        if (anyInput) RequestTitle();
+        // 2回転の積み上げ: 逆向きに回した分は差し引く (正味の回転量)。
+        endRotationDegrees += input.RotationDeltaDegrees;
+        bool rotatedTwoTurns = Mathf.Abs(endRotationDegrees) >= GameTuning.ResultEndRotationDegrees;
+        bool fallbackInput = Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame;
+        if (rotatedTwoTurns || fallbackInput) RequestTitle();
+    }
+
+    // 音無しで、3回転くるくる回る動きと小さく跳ねる動きを繰り返す。
+    // 回転はベイブレードのように垂直軸で回す。
+    private void UpdateResultBall()
+    {
+        if (resultBall == null) return;
+        float cycle = GameTuning.ResultBallSpinSeconds + GameTuning.ResultBallHopSeconds;
+        float t = Mathf.Repeat(Time.time - shownAt, cycle);
+        if (t < GameTuning.ResultBallSpinSeconds)
+        {
+            float speed = GameTuning.ResultBallSpinDegrees / GameTuning.ResultBallSpinSeconds;
+            resultBall.Rotate(Vector3.up, speed * Time.deltaTime, Space.World);
+            resultBall.position = resultBallBasePosition;
+        }
+        else
+        {
+            float ratio = (t - GameTuning.ResultBallSpinSeconds) / GameTuning.ResultBallHopSeconds;
+            float hop = Mathf.Sin(ratio * Mathf.PI) * GameTuning.ResultBallHopHeight;
+            resultBall.position = resultBallBasePosition + Vector3.up * hop;
+        }
     }
 
     public void RequestTitle()
     {
+        if (titleRequested) return;
+        titleRequested = true;
         SceneManager.LoadScene("TitleScene");
     }
 

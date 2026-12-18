@@ -25,6 +25,9 @@ public sealed partial class KairoGame : MonoBehaviour
     private System.Collections.Generic.List<Transform>[] circuitLegs;
     private Transform[] dockContacts;
     private Material[] dockContactMaterials;
+    private Material[] floorWaveMaterials;
+    private Vector3 waveStartPosition;
+    private int waveSegmentIndex = -1;
     private readonly bool[] nodeCompleted = new bool[GameTuning.SpinNodeCount];
     private bool goalOpen;
     private Renderer ballRenderer;
@@ -188,6 +191,7 @@ public sealed partial class KairoGame : MonoBehaviour
                 }
             }
         }
+        UpdateFloorWave();
         UpdateBallChargeVisual();
         UpdateSleepVisual();
         UpdateStatus();

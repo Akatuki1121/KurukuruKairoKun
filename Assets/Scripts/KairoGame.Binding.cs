@@ -66,6 +66,17 @@ public sealed partial class KairoGame
             if (contactRenderer != null) dockContactMaterials[i] = contactRenderer.material;
         }
 
+        // 床の波 (Shader Graph 素材)。区間ごとに _WaveFrom / _WaveTo を渡すため複製して持つ。
+        waveStartPosition = ball.position;
+        var waveMaterials = new System.Collections.Generic.List<Material>();
+        foreach (Renderer renderer in root.GetComponentsInChildren<Renderer>(true))
+        {
+            Material shared = renderer.sharedMaterial;
+            if (shared != null && shared.HasProperty("_WaveFrom"))
+                waveMaterials.Add(renderer.material);
+        }
+        floorWaveMaterials = waveMaterials.ToArray();
+
         AdjustWallTextureScale(root);
         currentMarker = FindChild(root, "Current marker");
         sleepText = FindChild(root, "SleepText")?.GetComponent<TextMeshProUGUI>();
