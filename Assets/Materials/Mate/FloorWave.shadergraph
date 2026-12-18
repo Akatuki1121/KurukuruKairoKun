@@ -1142,6 +1142,7 @@
         }
     ]
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.PositionMaterialSlot",
@@ -1165,6 +1166,7 @@
     "m_Labels": [],
     "m_Space": 0
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.BlockNode",
@@ -1198,6 +1200,7 @@
     },
     "m_SerializedDescriptor": "VertexDescription.Position"
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.TangentMaterialSlot",
@@ -1221,6 +1224,7 @@
     "m_Labels": [],
     "m_Space": 0
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.BlockNode",
@@ -1254,6 +1258,7 @@
     },
     "m_SerializedDescriptor": "VertexDescription.Tangent"
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -1269,6 +1274,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.BlockNode",
@@ -1302,6 +1308,7 @@
     },
     "m_SerializedDescriptor": "SurfaceDescription.Occlusion"
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.NormalMaterialSlot",
@@ -1325,6 +1332,7 @@
     "m_Labels": [],
     "m_Space": 3
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.BlockNode",
@@ -1358,6 +1366,7 @@
     },
     "m_SerializedDescriptor": "SurfaceDescription.NormalTS"
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.ColorRGBMaterialSlot",
@@ -1387,6 +1396,7 @@
         "a": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.BlockNode",
@@ -1420,6 +1430,7 @@
     },
     "m_SerializedDescriptor": "SurfaceDescription.Emission"
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -1435,6 +1446,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.BlockNode",
@@ -1468,6 +1480,7 @@
     },
     "m_SerializedDescriptor": "SurfaceDescription.Smoothness"
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.ColorRGBMaterialSlot",
@@ -1497,6 +1510,7 @@
         "a": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.BlockNode",
@@ -1530,6 +1544,7 @@
     },
     "m_SerializedDescriptor": "SurfaceDescription.BaseColor"
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.NormalMaterialSlot",
@@ -1553,6 +1568,7 @@
     "m_Labels": [],
     "m_Space": 0
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.BlockNode",
@@ -1586,6 +1602,7 @@
     },
     "m_SerializedDescriptor": "VertexDescription.Normal"
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -1601,6 +1618,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.BlockNode",
@@ -1634,6 +1652,7 @@
     },
     "m_SerializedDescriptor": "SurfaceDescription.Metallic"
 }
+
 {
     "m_SGVersion": 1,
     "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalTarget",
@@ -1663,6 +1682,7 @@
     "m_CustomEditorGUI": "",
     "m_SupportVFX": false
 }
+
 {
     "m_SGVersion": 2,
     "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalLitSubTarget",
@@ -1672,6 +1692,7 @@
     "m_ClearCoat": false,
     "m_BlendModePreserveSpecular": true
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Internal.Texture2DShaderProperty",
@@ -1704,6 +1725,7 @@
     "m_Modifiable": true,
     "m_DefaultType": 3
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Texture2DMaterialSlot",
@@ -1716,6 +1738,7 @@
     "m_StageCapability": 3,
     "m_BareResource": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.PropertyNode",
@@ -1751,6 +1774,7 @@
         "m_Id": "744aec6a0413471c8fb281b5a9d5f250"
     }
 }
+
 {
     "m_SGVersion": 3,
     "m_Type": "UnityEditor.ShaderGraph.Internal.ColorShaderProperty",
@@ -1785,6 +1809,7 @@
     "isMainColor": false,
     "m_ColorMode": 0
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector4MaterialSlot",
@@ -1809,6 +1834,7 @@
     },
     "m_Labels": []
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.PropertyNode",
@@ -1844,6 +1870,7 @@
         "m_Id": "b6165ddbc88c41aeb1163dfb969255a1"
     }
 }
+
 {
     "m_SGVersion": 3,
     "m_Type": "UnityEditor.ShaderGraph.Internal.ColorShaderProperty",
@@ -1878,6 +1905,7 @@
     "isMainColor": false,
     "m_ColorMode": 0
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector4MaterialSlot",
@@ -1902,6 +1930,7 @@
     },
     "m_Labels": []
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.PropertyNode",
@@ -1937,6 +1966,7 @@
         "m_Id": "51e2a9f1ac014767bd9da6a5dbe461a2"
     }
 }
+
 {
     "m_SGVersion": 1,
     "m_Type": "UnityEditor.ShaderGraph.Internal.Vector4ShaderProperty",
@@ -1964,6 +1994,7 @@
         "w": -0.65
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector4MaterialSlot",
@@ -1988,6 +2019,7 @@
     },
     "m_Labels": []
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.PropertyNode",
@@ -2023,6 +2055,7 @@
         "m_Id": "83e91d24387a4a049756402b70734c6d"
     }
 }
+
 {
     "m_SGVersion": 1,
     "m_Type": "UnityEditor.ShaderGraph.Internal.Vector4ShaderProperty",
@@ -2050,6 +2083,7 @@
         "w": 0.204
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector4MaterialSlot",
@@ -2074,6 +2108,7 @@
     },
     "m_Labels": []
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.PropertyNode",
@@ -2109,6 +2144,7 @@
         "m_Id": "41e306a53d50421ba8fd71353eb1f98b"
     }
 }
+
 {
     "m_SGVersion": 1,
     "m_Type": "UnityEditor.ShaderGraph.Internal.Vector1ShaderProperty",
@@ -2152,6 +2188,7 @@
         0
     ]
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector4MaterialSlot",
@@ -2176,6 +2213,7 @@
     },
     "m_Labels": []
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.PropertyNode",
@@ -2211,6 +2249,7 @@
         "m_Id": "bffc4da9302840b48c5605b5b6c09dd5"
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector4MaterialSlot",
@@ -2235,6 +2274,7 @@
     },
     "m_Labels": []
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.UVNode",
@@ -2272,6 +2312,7 @@
     },
     "m_OutputChannel": 0
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector4MaterialSlot",
@@ -2296,6 +2337,7 @@
     },
     "m_Labels": []
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -2310,6 +2352,7 @@
     "m_DefaultValue": 0.0,
     "m_Labels": []
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -2324,6 +2367,7 @@
     "m_DefaultValue": 0.0,
     "m_Labels": []
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -2338,6 +2382,7 @@
     "m_DefaultValue": 0.0,
     "m_Labels": []
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -2352,6 +2397,7 @@
     "m_DefaultValue": 0.0,
     "m_Labels": []
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Texture2DInputMaterialSlot",
@@ -2369,6 +2415,7 @@
     },
     "m_DefaultType": 3
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.UVMaterialSlot",
@@ -2390,6 +2437,7 @@
     "m_Labels": [],
     "m_Channel": 0
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.SamplerStateMaterialSlot",
@@ -2402,6 +2450,7 @@
     "m_StageCapability": 3,
     "m_BareResource": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.SampleTexture2DNode",
@@ -2459,6 +2508,7 @@
     "m_EnableGlobalMipBias": true,
     "m_MipSamplingMode": 0
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -2506,6 +2556,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -2553,6 +2604,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -2600,6 +2652,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.MultiplyNode",
@@ -2642,6 +2695,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector3MaterialSlot",
@@ -2664,6 +2718,7 @@
     },
     "m_Labels": []
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.PositionNode",
@@ -2700,6 +2755,7 @@
     "m_Space": 2,
     "m_PositionSource": 0
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -2724,6 +2780,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -2739,6 +2796,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -2754,6 +2812,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -2769,6 +2828,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -2784,6 +2844,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.SplitNode",
@@ -2831,6 +2892,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -2855,6 +2917,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -2870,6 +2933,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -2885,6 +2949,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -2900,6 +2965,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -2915,6 +2981,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.SplitNode",
@@ -2962,6 +3029,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -2986,6 +3054,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -3001,6 +3070,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -3016,6 +3086,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -3031,6 +3102,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -3046,6 +3118,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.SplitNode",
@@ -3093,6 +3166,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -3117,6 +3191,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -3141,6 +3216,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -3165,6 +3241,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.SubtractNode",
@@ -3208,6 +3285,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -3232,6 +3310,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -3256,6 +3335,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -3280,6 +3360,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.SubtractNode",
@@ -3323,6 +3404,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -3370,6 +3452,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -3417,6 +3500,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -3464,6 +3548,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.MultiplyNode",
@@ -3506,6 +3591,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -3553,6 +3639,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -3600,6 +3687,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -3647,6 +3735,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.MultiplyNode",
@@ -3689,6 +3778,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -3713,6 +3803,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -3737,6 +3828,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -3761,6 +3853,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.AddNode",
@@ -3803,6 +3896,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -3850,6 +3944,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -3897,6 +3992,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -3944,6 +4040,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.MultiplyNode",
@@ -3986,6 +4083,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -4033,6 +4131,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -4080,6 +4179,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -4127,6 +4227,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.MultiplyNode",
@@ -4169,6 +4270,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -4193,6 +4295,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -4217,6 +4320,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -4241,6 +4345,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.SubtractNode",
@@ -4284,6 +4389,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -4308,6 +4414,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -4332,6 +4439,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.AbsoluteNode",
@@ -4369,6 +4477,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -4416,6 +4525,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -4463,6 +4573,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -4510,6 +4621,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.MultiplyNode",
@@ -4552,6 +4664,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -4599,6 +4712,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -4646,6 +4760,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -4693,6 +4808,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.MultiplyNode",
@@ -4735,6 +4851,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -4750,6 +4867,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -4765,6 +4883,7 @@
     "m_Labels": [],
     "m_LiteralMode": true
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1Node",
@@ -4808,6 +4927,7 @@
     "m_Value": 0.550000011920929,
     "m_ConstIntMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -4823,6 +4943,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -4838,6 +4959,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -4853,6 +4975,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -4868,6 +4991,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -4883,6 +5007,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.TimeNode",
@@ -4927,6 +5052,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -4974,6 +5100,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -5021,6 +5148,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -5068,6 +5196,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.MultiplyNode",
@@ -5110,6 +5239,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -5125,6 +5255,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -5140,6 +5271,7 @@
     "m_Labels": [],
     "m_LiteralMode": true
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1Node",
@@ -5183,6 +5315,7 @@
     "m_Value": 0.550000011920929,
     "m_ConstIntMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -5207,6 +5340,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -5231,6 +5365,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -5255,6 +5390,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.SubtractNode",
@@ -5298,6 +5434,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -5322,6 +5459,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -5346,6 +5484,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.SineNode",
@@ -5381,6 +5520,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -5428,6 +5568,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -5475,6 +5616,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -5522,6 +5664,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.MultiplyNode",
@@ -5564,6 +5707,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -5579,6 +5723,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -5594,6 +5739,7 @@
     "m_Labels": [],
     "m_LiteralMode": true
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1Node",
@@ -5637,6 +5783,7 @@
     "m_Value": 0.550000011920929,
     "m_ConstIntMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -5661,6 +5808,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -5685,6 +5833,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -5709,6 +5858,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.AddNode",
@@ -5751,6 +5901,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -5766,6 +5917,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -5781,6 +5933,7 @@
     "m_Labels": [],
     "m_LiteralMode": true
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1Node",
@@ -5824,6 +5977,7 @@
     "m_Value": 0.550000011920929,
     "m_ConstIntMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -5871,6 +6025,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -5918,6 +6073,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -5965,6 +6121,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.MultiplyNode",
@@ -6007,6 +6164,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -6031,6 +6189,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -6055,6 +6214,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -6079,6 +6239,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -6103,6 +6264,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.SmoothstepNode",
@@ -6146,6 +6308,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -6161,6 +6324,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -6176,6 +6340,7 @@
     "m_Labels": [],
     "m_LiteralMode": true
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1Node",
@@ -6219,6 +6384,7 @@
     "m_Value": 0.550000011920929,
     "m_ConstIntMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -6234,6 +6400,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -6249,6 +6416,7 @@
     "m_Labels": [],
     "m_LiteralMode": true
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1Node",
@@ -6292,6 +6460,7 @@
     "m_Value": 0.550000011920929,
     "m_ConstIntMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -6316,6 +6485,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -6340,6 +6510,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -6364,6 +6535,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -6388,6 +6560,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.SmoothstepNode",
@@ -6431,6 +6604,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -6446,6 +6620,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -6461,6 +6636,7 @@
     "m_Labels": [],
     "m_LiteralMode": true
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1Node",
@@ -6504,6 +6680,7 @@
     "m_Value": 0.550000011920929,
     "m_ConstIntMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -6519,6 +6696,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -6534,6 +6712,7 @@
     "m_Labels": [],
     "m_LiteralMode": true
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1Node",
@@ -6577,6 +6756,7 @@
     "m_Value": 0.550000011920929,
     "m_ConstIntMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -6601,6 +6781,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -6625,6 +6806,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.OneMinusNode",
@@ -6664,6 +6846,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -6688,6 +6871,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -6712,6 +6896,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -6736,6 +6921,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -6760,6 +6946,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.SmoothstepNode",
@@ -6803,6 +6990,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -6818,6 +7006,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -6833,6 +7022,7 @@
     "m_Labels": [],
     "m_LiteralMode": true
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1Node",
@@ -6876,6 +7066,7 @@
     "m_Value": 0.550000011920929,
     "m_ConstIntMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -6891,6 +7082,7 @@
     "m_Labels": [],
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
@@ -6906,6 +7098,7 @@
     "m_Labels": [],
     "m_LiteralMode": true
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector1Node",
@@ -6949,6 +7142,7 @@
     "m_Value": 0.550000011920929,
     "m_ConstIntMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -6973,6 +7167,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
@@ -6997,6 +7192,7 @@
     },
     "m_LiteralMode": false
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.OneMinusNode",
@@ -7036,6 +7232,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -7083,6 +7280,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -7130,6 +7328,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -7177,6 +7376,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.MultiplyNode",
@@ -7219,6 +7419,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -7266,6 +7467,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -7313,6 +7515,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -7360,6 +7563,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.MultiplyNode",
@@ -7402,6 +7606,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -7449,6 +7654,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -7496,6 +7702,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -7543,6 +7750,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.MultiplyNode",
@@ -7585,6 +7793,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -7632,6 +7841,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -7679,6 +7889,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -7726,6 +7937,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.MultiplyNode",
@@ -7768,6 +7980,7 @@
         "m_SerializableColors": []
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -7815,6 +8028,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -7862,6 +8076,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
@@ -7909,6 +8124,7 @@
         "e33": 1.0
     }
 }
+
 {
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.MultiplyNode",
@@ -7951,3 +8167,4 @@
         "m_SerializableColors": []
     }
 }
+
