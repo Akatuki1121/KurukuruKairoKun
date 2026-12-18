@@ -300,18 +300,28 @@ public sealed partial class KairoGame
         if (awake)
         {
             sleepText.enabled = true;
+            SetSleepTextAlpha(1f);
             sleepText.text = "◎";
             return;
         }
         float depthRatio = Mathf.Clamp01(sleepDepth / GameTuning.SleepMaximum);
         int count = Mathf.Clamp(Mathf.RoundToInt(Mathf.Lerp(GameTuning.SleepZMinCount,
             GameTuning.SleepZMaxCount, depthRatio)), GameTuning.SleepZMinCount, GameTuning.SleepZMaxCount);
+        // 点滅に見えないよう、表示は切らずに濃さだけをゆっくり往復させる。
         float interval = Mathf.Lerp(GameTuning.SleepZShallowInterval, GameTuning.SleepZDeepInterval, depthRatio);
-        bool visible = Mathf.Repeat(Time.time, interval) < interval * GameTuning.SleepZVisibleRatio;
-        sleepText.enabled = visible;
+        float breath = 0.5f - 0.5f * Mathf.Cos(Time.time / interval * Mathf.PI * 2f);
+        sleepText.enabled = true;
+        SetSleepTextAlpha(Mathf.Lerp(GameTuning.SleepZMinAlpha, 1f, breath));
         sleepText.fontSize = Mathf.Lerp(GameTuning.SleepZShallowFontSize, GameTuning.SleepZDeepFontSize, depthRatio);
         string sleepGlyph = count == 1 ? "Z" : count == 2 ? "Zzz" : "Zzzz";
         sleepText.text = sleepGlyph + (shakeIntensity > GameTuning.SleepQuietShakeThreshold ? "…" : "");
+    }
+
+    private void SetSleepTextAlpha(float alpha)
+    {
+        Color color = sleepText.color;
+        color.a = alpha;
+        sleepText.color = color;
     }
 
     private void SetSpinBarVisible(bool visible)

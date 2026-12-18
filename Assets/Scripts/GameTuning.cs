@@ -93,9 +93,9 @@ public static class GameTuning
     public static readonly float SleepTimeDecayRate = 0f; // const だと到達不能警告になるため readonly
     public const int SleepZMinCount = 1;
     public const int SleepZMaxCount = 3;
-    public const float SleepZShallowInterval = 0.65f;
-    public const float SleepZDeepInterval = 2.2f;
-    public const float SleepZVisibleRatio = 0.7f;
+    public const float SleepZShallowInterval = 1.6f;
+    public const float SleepZDeepInterval = 3.2f;
+    public const float SleepZMinAlpha = 0.55f;
     public const float SleepZShallowFontSize = 18f;
     public const float SleepZDeepFontSize = 28f;
 
