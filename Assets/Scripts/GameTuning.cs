@@ -175,7 +175,9 @@ public static class GameTuning
         GuidanceKind.Fast, GuidanceKind.Reverse, GuidanceKind.Slow
     };
     // 指示式の必要回転量の合計 (金庫式の組み合わせとは別に持つ)。
-    public const float GuidanceTotalDegrees = 720f;
+    // 1つの指示で1回転で終わらないよう、指示に合わせて回し続ける時間が取れる量にする
+    // (2026-12-19 本人の希望で720度から1440度へ)。
+    public const float GuidanceTotalDegrees = 1440f;
 
     public const float BallRadius = 0.42f;
     public const float BallBaseEmission = 0.08f;
@@ -279,14 +281,15 @@ public static class GameTuning
     // スピン (金庫式) の組み合わせ: 入力する向き (+1 時計回り / -1 反時計回り) と目標回転量 (度) の並び。
     // 金庫式は 2・3 台目が担う (1 台目は指示式)。どの台も逆向きから始まる組み合わせは使わない
     // (2026-12-09 に本人が「逆ネジやだな」と明言)。
-    // 2 台目: 時計回り360 → 反時計回り360 → 時計回り180 → 反時計回り180。
+    // 回転させる量は全体的に多めにする (2026-12-19 本人の希望で各要素を2倍)。
+    // 2 台目: 時計回り720 → 反時計回り720 → 時計回り360 → 反時計回り360 (合計2160度)。
     // 3 台目は組み合わせの長さで段階を付ける:
-    // 時計回り360 → 反時計回り360 → 時計回り360 → 反時計回り180 → 時計回り180。
+    // 時計回り720 → 反時計回り720 → 時計回り720 → 反時計回り360 → 時計回り360 (合計2880度)。
     public static readonly SpinStep[][] NodeCombinations =
     {
-        new[] { new SpinStep(1, 360f), new SpinStep(-1, 180f), new SpinStep(1, 180f) },
-        new[] { new SpinStep(1, 360f), new SpinStep(-1, 360f), new SpinStep(1, 180f), new SpinStep(-1, 180f) },
-        new[] { new SpinStep(1, 360f), new SpinStep(-1, 360f), new SpinStep(1, 360f), new SpinStep(-1, 180f), new SpinStep(1, 180f) }
+        new[] { new SpinStep(1, 720f), new SpinStep(-1, 360f), new SpinStep(1, 360f) },
+        new[] { new SpinStep(1, 720f), new SpinStep(-1, 720f), new SpinStep(1, 360f), new SpinStep(-1, 360f) },
+        new[] { new SpinStep(1, 720f), new SpinStep(-1, 720f), new SpinStep(1, 720f), new SpinStep(-1, 360f), new SpinStep(1, 360f) }
     };
     // ネジの必要回転量の合計。1 台目は指示式の合計、それ以外は組み合わせの合計から出す (二重管理しない)。
     public static float NodeTotalDegrees(int nodeIndex)
