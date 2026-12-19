@@ -116,11 +116,15 @@ public sealed class EscapeMenu : MonoBehaviour
         labelRect.offsetMin = new Vector2(40f, 30f);
         labelRect.offsetMax = new Vector2(-40f, -30f);
         var label = labelObject.GetComponent<TextMeshProUGUI>();
-        TextMeshProUGUI sceneLabel = FindAnyObjectByType<TextMeshProUGUI>();
-        if (sceneLabel != null && sceneLabel != label)
+        // 自分自身を拾うと日本語フォントが付かず文字化けするため、
+        // シーンにある別の文字からフォントを借りる。
+        foreach (TextMeshProUGUI sceneLabel in
+                 FindObjectsByType<TextMeshProUGUI>(FindObjectsSortMode.None))
         {
+            if (sceneLabel == label || sceneLabel.font == null) continue;
             label.font = sceneLabel.font;
             label.fontSharedMaterial = sceneLabel.fontSharedMaterial;
+            break;
         }
         label.text = "かいろくんを時計回りに回すと再開\n反時計回りに回すと終了";
         label.fontSize = 56f;
