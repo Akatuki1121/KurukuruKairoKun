@@ -21,19 +21,20 @@ public sealed class DebugGameInput : IGameInput
     public ControllerState Read(float deltaTime)
     {
         Keyboard keyboard = Keyboard.current;
+        // 実機と同じく、時計回りは負の回転量として出す。D と右ボタンが時計回り。
         float direction = 0f;
         if (keyboard != null)
         {
-            if (keyboard.aKey.isPressed) direction -= 1f;
-            if (keyboard.dKey.isPressed) direction += 1f;
+            if (keyboard.aKey.isPressed) direction += 1f;
+            if (keyboard.dKey.isPressed) direction -= 1f;
         }
 
         float wheelDelta = 0f;
         float mouseShakeIntensity = 0f;
         if (Mouse.current != null)
         {
-            if (Mouse.current.leftButton.isPressed) direction -= 1f;
-            if (Mouse.current.rightButton.isPressed) direction += 1f;
+            if (Mouse.current.leftButton.isPressed) direction += 1f;
+            if (Mouse.current.rightButton.isPressed) direction -= 1f;
             wheelDelta = Mouse.current.scroll.ReadValue().y * GameTuning.MouseWheelDegreesPerNotch;
             Vector2 mouseDelta = Mouse.current.delta.ReadValue();
             float mouseSpeed = deltaTime > 0f ? mouseDelta.magnitude / deltaTime : 0f;
@@ -56,7 +57,7 @@ public sealed class DebugGameInput : IGameInput
         {
             RotationDeltaDegrees = delta,
             RotationSpeedDegreesPerSecond = Mathf.Max(keyboardSpeed, wheelSpeed),
-            RotationDirection = delta > 0f ? 1 : delta < 0f ? -1 : 0,
+            RotationDirection = delta < 0f ? 1 : delta > 0f ? -1 : 0,
             Tilt = tilt,
             Shaken = shaken,
             ShakeIntensity = shaken ? 1f : mouseShakeIntensity
@@ -97,8 +98,11 @@ public sealed class ControllerInput : MonoBehaviour
     private static ControllerState Merge(ControllerState debug, ControllerState serial)
     {
         float rotationDelta = debug.RotationDeltaDegrees + serial.RotationDeltaDegrees;
-        int rotationDirection = rotationDelta > 0f ? 1 : rotationDelta < 0f ? -1
-            : debug.RotationDirection != 0 ? debug.RotationDirection : serial.RotationDirection;
+        // 実機では時計回りの回転が負の回転量で届く (2026-12-19 発表当日の実機確認)。
+        // 向きの判定は +1 を時計回りとして、回転量の符号を反転して決める。
+        // 回転量そのものは見た目の回転にそのまま使うため、符号は変えない。
+        int rotationDirection = rotationDelta < 0f ? 1 : rotationDelta > 0f ? -1
+            : debug.RotationDirection != 0 ? debug.RotationDirection : -serial.RotationDirection;
         return new ControllerState
         {
             RotationDeltaDegrees = rotationDelta,
