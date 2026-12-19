@@ -201,10 +201,10 @@ public sealed partial class KairoGame
         // 回す＝回る: フェーズに関わらず常時、エンコーダーの回転量そのままを球へ足す。
         // 球はテクスチャ付きのモデルのため、回れば模様が動いて見える前提が成り立つ
         // (地の色を塗り替えない扱いは UpdateBallChargeVisual 側のコメントどおり)。
-        // 回転軸は垂直軸 (ワールドの上方向)。手元のかいろくんもネジも
-        // 垂直軸で回るため、ネジ側の Rotate(Vector3.up, ...) と同じ軸・同じ向きに揃える。
+        // 回転軸は垂直軸 (ワールドの上方向)。実機で時計回りに回すと回転量は負で届くため、
+        // 見た目が手元と同じ向きになるよう符号を反転して足す (判定と表示はそのまま)。
         if (Mathf.Abs(input.RotationDeltaDegrees) > GameTuning.InputDeadZone)
-            ballSpinRotation = Quaternion.AngleAxis(input.RotationDeltaDegrees, Vector3.up) * ballSpinRotation;
+            ballSpinRotation = Quaternion.AngleAxis(-input.RotationDeltaDegrees, Vector3.up) * ballSpinRotation;
         // 揺れの傾きは、運搬中で眠りが有効な間だけ運搬側が持たせる。それ以外は素へ戻す。
         if (phase != Phase.Carrying || !sleepEnabled)
             ballWobbleRotation = Quaternion.Slerp(ballWobbleRotation, Quaternion.identity,
@@ -235,7 +235,7 @@ public sealed partial class KairoGame
     {
         float deltaTime = Time.deltaTime;
         if (ballArcs != null && ball != null)
-            ballArcs.UpdateEffect(ball.position, input.RotationDeltaDegrees,
+            ballArcs.UpdateEffect(ball.position, -input.RotationDeltaDegrees,
                 input.RotationSpeedDegreesPerSecond, deltaTime);
         if (screwArcs != null)
         {
