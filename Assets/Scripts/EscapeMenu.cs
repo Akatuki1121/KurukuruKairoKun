@@ -34,8 +34,10 @@ public sealed class EscapeMenu : MonoBehaviour
         }
 
         // 提示中は回転だけを読む。逆向きに戻した分は差し引く。
+        // 実機では時計回りの回転が負の回転量で届く (2026-12-19 発表当日の実機確認で
+        // 表示と実態が逆だったため)。符号を反転して、正を時計回りとして数える。
         ControllerState input = controllerInput != null ? controllerInput.State : default;
-        rotationDegrees += input.RotationDeltaDegrees;
+        rotationDegrees -= input.RotationDeltaDegrees;
         if (rotationDegrees >= DecideRotationDegrees) Close();
         else if (rotationDegrees <= -DecideRotationDegrees) Quit();
         else if (keyboard != null &&
